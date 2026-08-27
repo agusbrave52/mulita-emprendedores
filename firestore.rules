@@ -1,0 +1,122 @@
+rules_version = '2';
+
+// ============================================================
+//  REGLAS DE SEGURIDAD DE FIRESTORE — Mulita Emprendedores
+// ============================================================
+//  Filosofía: TODO está prohibido salvo lo que se permite acá.
+//  Estas reglas corren en los servidores de Google. Aunque alguien
+//  modifique tu app en el navegador o llame a la API directo, no
+//  puede saltearse esto. Es tu verdadera capa de seguridad.
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helpers ----------
+
+    function logueado() {
+      return request.auth != null;
+    }
+
+    function esDueno(uid) {
+      return logueado() && request.auth.uid == uid;
+    }
+
+    function emailVerificado() {
+      return logueado() && request.auth.token.email_verified == true;
+    }
+
+    // Campos que llegan en la escritura
+    function datos() {
+      return request.resource.data;
+    }
+
+    function textoValido(campo, maxLargo) {
+      return campo is string && campo.size() > 0 && campo.size() <= maxLargo;
+    }
+
+    function numeroPositivo(n) {
+      return n is number && n >= 0 && n < 100000000;
+    }
+
+    // ---------- Perfil de usuario ----------
+    // users/{uid}
+    match /users/{uid} {
+      // Cualquier usuario logueado puede leer el perfil público de otro
+      // (necesario para mostrar "receta de: Fulano" en Explorar).
+      allow read: if logueado();
+
+      allow create: if esDueno(uid)
+                    && textoValido(datos().nombre, 60)
+                    && datos().keys().hasOnly(['nombre', 'creadoEn', 'fotoUrl']);
+
+      allow update: if esDueno(uid)
+                    && textoValido(datos().nombre, 60)
+                    && datos().keys().hasOnly(['nombre', 'creadoEn', 'fotoUrl']);
+
+      allow delete: if esDueno(uid);
+
+      // ---------- Ingredientes (privados de cada usuario) ----------
+      // users/{uid}/ingredientes/{id}
+      match /ingredientes/{ingredienteId} {
+        allow read, delete: if esDueno(uid);
+
+        allow create, update: if esDueno(uid)
+          && textoValido(datos().nombre, 80)
+          && datos().marca is string && datos().marca.size() <= 60
+          && numeroPositivo(datos().cantidad) && datos().cantidad > 0
+          && numeroPositivo(datos().precio)
+          && datos().unidad in ['g', 'kg', 'ml', 'l', 'unidad']
+          && datos().keys().hasOnly(
+               ['nombre', 'marca', 'cantidad', 'unidad', 'precio', 'creadoEn', 'actualizadoEn']
+             );
+      }
+
+      // ---------- Equivalencias personalizadas (taza -> gramos) ----------
+      match /equivalencias/{equivalenciaId} {
+        allow read, delete: if esDueno(uid);
+
+        allow create, update: if esDueno(uid)
+          && textoValido(datos().nombre, 60)
+          && numeroPositivo(datos().gramos) && datos().gramos > 0
+          && datos().keys().hasOnly(['nombre', 'gramos', 'medida', 'creadoEn']);
+      }
+    }
+
+    // ---------- Recetas ----------
+    // Colección de primer nivel para poder listar las públicas de todos.
+    match /recetas/{recetaId} {
+
+      function esRecetaValida() {
+        return textoValido(datos().titulo, 120)
+          && datos().publica is bool
+          && datos().ownerId is string
+          && datos().pasos is list && datos().pasos.size() <= 60
+          && datos().ingredientes is list && datos().ingredientes.size() <= 80
+          && numeroPositivo(datos().unidadesProducidas)
+          && numeroPositivo(datos().cantidadPorVenta)
+          && numeroPositivo(datos().precioPorVenta);
+      }
+
+      // Leo si es pública, o si es mía.
+      allow read: if resource.data.publica == true
+                  || esDueno(resource.data.ownerId);
+
+      // Solo puedo crear recetas a MI nombre. Esto impide que alguien
+      // cree una receta poniendo el uid de otra persona como dueño.
+      allow create: if esDueno(datos().ownerId) && esRecetaValida();
+
+      // Solo el dueño edita, y no puede cambiar el dueño.
+      allow update: if esDueno(resource.data.ownerId)
+                    && datos().ownerId == resource.data.ownerId
+                    && esRecetaValida();
+
+      allow delete: if esDueno(resource.data.ownerId);
+    }
+
+    // ---------- Todo lo demás: prohibido ----------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
