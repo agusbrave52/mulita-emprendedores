@@ -7,6 +7,7 @@ import MisRecetas from './paginas/MisRecetas.jsx'
 import EditarReceta from './paginas/EditarReceta.jsx'
 import VerReceta from './paginas/VerReceta.jsx'
 import Explorar from './paginas/Explorar.jsx'
+import MiCuenta from './paginas/MiCuenta.jsx'
 
 export default function App() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="/recetas/:id/editar" element={<EditarReceta />} />
         <Route path="/recetas/:id" element={<VerReceta />} />
         <Route path="/explorar" element={<Explorar />} />
+        <Route path="/cuenta" element={<MiCuenta />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

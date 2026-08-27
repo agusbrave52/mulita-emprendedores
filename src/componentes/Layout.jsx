@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { useAuth } from '../auth/AuthContext.jsx'
 import PanelEquivalencias from './PanelEquivalencias.jsx'
@@ -30,7 +30,9 @@ export default function Layout() {
           >
             ⚖️
           </button>
-          <span className="usuario" title={usuario?.email}>{nombre}</span>
+          <Link className="usuario" to="/cuenta" title="Mi cuenta">
+            {nombre}
+          </Link>
           <button
             className="btn-texto"
             onClick={async () => {
