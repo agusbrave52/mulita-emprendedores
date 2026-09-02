@@ -82,12 +82,32 @@ export async function borrarDatosDelUsuario(uid, onPaso = () => {}) {
   await borrarEnLotes(query(collection(db, 'recetas'), where('ownerId', '==', uid)))
 
   // --- 2. Subcolecciones del usuario ---
-  // Firestore NO las borra solo al borrar el documento padre.
+  //
+  // ⚠️ Firestore NO borra en cascada. Borrar el documento padre deja
+  // sus subcolecciones vivas para siempre, invisibles en la consola
+  // pero presentes en la base. Por eso hay que ir una por una.
+  //
+  // Y ojo con el HISTORIAL DE PRECIOS: cuelga de cada ingrediente,
+  // así que borrar la colección de ingredientes no alcanza. Hay que
+  // vaciar el historial de cada uno ANTES. Es la parte más fácil de
+  // olvidar y justo la que guarda cuánto pagó por cada cosa.
   onPaso('Borrando ingredientes…')
+  const misIngredientes = await getDocs(collection(db, 'users', uid, 'ingredientes'))
+  for (const ing of misIngredientes.docs) {
+    await borrarEnLotes(collection(db, 'users', uid, 'ingredientes', ing.id, 'historial'))
+  }
   await borrarEnLotes(collection(db, 'users', uid, 'ingredientes'))
 
   onPaso('Borrando equivalencias…')
   await borrarEnLotes(collection(db, 'users', uid, 'equivalencias'))
+
+  onPaso('Borrando pedidos…')
+  await borrarEnLotes(collection(db, 'users', uid, 'pedidos'))
+
+  // Explorar y Guardadas ya no existen en la app, pero las cuentas
+  // viejas pueden tener favoritos anotados: se borran igual.
+  onPaso('Borrando guardadas…')
+  await borrarEnLotes(collection(db, 'users', uid, 'favoritos'))
 
   // --- 3. El perfil, al final ---
   onPaso('Borrando el perfil…')

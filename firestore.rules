@@ -4,6 +4,11 @@ rules_version = '2';
 //  REGLAS DE SEGURIDAD DE FIRESTORE — Mulita Emprendedores
 // ============================================================
 //  Filosofía: TODO está prohibido salvo lo que se permite acá.
+//
+//  ⚠️ Para ESCRIBIR hace falta el correo verificado. Para leer y para
+//  BORRAR no, así una cuenta sin verificar puede irse y llevarse sus datos.
+//  Ojo: si tenés cuentas viejas sin verificar, después de subir estas
+//  reglas les va a dar "permission denied" hasta que verifiquen.
 //  Estas reglas corren en los servidores de Google. Aunque alguien
 //  modifique tu app en el navegador o llame a la API directo, no
 //  puede saltearse esto. Es tu verdadera capa de seguridad.
@@ -39,29 +44,103 @@ service cloud.firestore {
       return n is number && n >= 0 && n < 100000000;
     }
 
+    // NOTA: acá había una colección `usernames`, legible sin estar
+    // logueado, que reservaba los @usuario. Existía solo para firmar las
+    // recetas de Explorar. Sacado Explorar, se fue con él: hoy no hay
+    // una sola ruta de esta base que se pueda leer sin sesión.
+
     // ---------- Perfil de usuario ----------
     // users/{uid}
     match /users/{uid} {
-      // Cualquier usuario logueado puede leer el perfil público de otro
-      // (necesario para mostrar "receta de: Fulano" en Explorar).
-      allow read: if logueado();
+
+      // Tres campos, los tres opcionales y ninguno obligatorio: pueden
+      // venir vacíos, pero tienen que ser texto y tener un tope.
+      function perfilValido() {
+        return datos().nombre is string && datos().nombre.size() <= 40
+          && datos().apellido is string && datos().apellido.size() <= 40
+          && datos().emprendiendoDesde is string && datos().emprendiendoDesde.size() <= 20
+          // `funciones` es opcional y guarda qué partes de la app tiene
+          // encendidas (hoy: pedidos y calculadora). Se valida que sea un
+          // mapa; qué contiene lo decide la app, no la regla.
+          && (!('funciones' in datos()) || datos().funciones is map);
+      }
+
+      // Tu perfil lo leés vos y nadie más. Antes lo veía cualquier
+      // persona logueada, porque hacía falta para mostrar "receta de
+      // @fulano". Ya no hace falta, así que se cerró.
+      allow read: if esDueno(uid);
 
       allow create: if esDueno(uid)
-                    && textoValido(datos().nombre, 60)
-                    && datos().keys().hasOnly(['nombre', 'creadoEn', 'fotoUrl']);
+                    && perfilValido()
+                    && datos().keys().hasOnly(
+                         ['nombre', 'apellido', 'emprendiendoDesde',
+                          'creadoEn', 'funciones']
+                       );
 
       allow update: if esDueno(uid)
-                    && textoValido(datos().nombre, 60)
-                    && datos().keys().hasOnly(['nombre', 'creadoEn', 'fotoUrl']);
+                    && perfilValido()
+                    && datos().keys().hasOnly(
+                         ['nombre', 'apellido', 'emprendiendoDesde',
+                          'creadoEn', 'funciones']
+                       );
 
       allow delete: if esDueno(uid);
+
+      // ---------- Guardadas (solo herencia) ----------
+      // La función se sacó de la app. Esto queda para que las cuentas
+      // que alcanzaron a guardar algo puedan leerlo y borrarlo —incluido
+      // el borrado de cuenta—, pero ya no se puede escribir nada nuevo.
+      match /favoritos/{recetaId} {
+        allow read, delete: if esDueno(uid);
+        allow create, update: if false;
+      }
+
+      // ---------- Pedidos y ventas (privados) ----------
+      // Es la agenda de su negocio: para quién, qué, cuánto y si ya
+      // le pagaron. Nadie más que ella lo ve, ni siquiera en resumen.
+      match /pedidos/{pedidoId} {
+        allow read, delete: if esDueno(uid);
+
+        // ⚠️ LÍMITE CONOCIDO: el lenguaje de reglas no puede recorrer una
+        // lista, así que del arreglo `items` solo se puede validar que sea
+        // una lista y su tamaño. Lo de adentro (nombre, cantidad, precio)
+        // lo valida `normalizar()` en src/data/pedidos.js.
+        // Alguien llamando a la API directo podría meter basura ahí, pero
+        // solo en SU propia subcolección privada: no ve ni toca nada ajeno.
+        // Una VENTA suelta (feria, mostrador) no lleva cliente: no hay
+        // a quién seguirle el rastro. Un PEDIDO sí lo exige, porque sin
+        // nombre no se puede saber para quién es ni llevarle el saldo.
+        allow create, update: if esDueno(uid) && emailVerificado()
+          && (!('tipo' in datos()) || datos().tipo in ['pedido', 'venta'])
+          && datos().cliente is string && datos().cliente.size() <= 60
+          && (('tipo' in datos() && datos().tipo == 'venta')
+              || datos().cliente.size() > 0)
+          && datos().items is list
+          && datos().items.size() > 0 && datos().items.size() <= 20
+          && numeroPositivo(datos().total)
+          && datos().estado in ['pendiente', 'entregado', 'cobrado']
+          && datos().fechaEntrega is string && datos().fechaEntrega.size() <= 10
+          && datos().medioPago in ['', 'efectivo', 'tarjeta', 'mercadopago']
+          && numeroPositivo(datos().pagado)
+          && datos().dejarAFavor is bool
+          // Saldo a favor de pedidos anteriores aplicado a este. Es
+          // opcional: los pedidos anotados antes de la ficha de cliente
+          // no lo tienen, y rechazarlos rompería la edición de todos.
+          && (!('saldoUsado' in datos()) || numeroPositivo(datos().saldoUsado))
+          && datos().nota is string && datos().nota.size() <= 300
+          && datos().keys().hasOnly(
+               ['tipo', 'cliente', 'items', 'total', 'estado', 'fechaEntrega',
+                'medioPago', 'pagado', 'dejarAFavor', 'saldoUsado', 'nota',
+                'creadoEn', 'actualizadoEn']
+             );
+      }
 
       // ---------- Ingredientes (privados de cada usuario) ----------
       // users/{uid}/ingredientes/{id}
       match /ingredientes/{ingredienteId} {
         allow read, delete: if esDueno(uid);
 
-        allow create, update: if esDueno(uid)
+        allow create, update: if esDueno(uid) && emailVerificado()
           && textoValido(datos().nombre, 80)
           && datos().marca is string && datos().marca.size() <= 60
           && numeroPositivo(datos().cantidad) && datos().cantidad > 0
@@ -70,13 +149,29 @@ service cloud.firestore {
           && datos().keys().hasOnly(
                ['nombre', 'marca', 'cantidad', 'unidad', 'precio', 'creadoEn', 'actualizadoEn']
              );
+
+        // ---------- Historial de precios ----------
+        // Es un registro: se agrega, nunca se edita. Así el "subió 12%"
+        // no se puede maquillar cambiando el pasado.
+        match /historial/{entradaId} {
+          allow read, delete: if esDueno(uid);
+          allow update: if false;
+          allow create: if esDueno(uid) && emailVerificado()
+            && numeroPositivo(datos().precio)
+            && numeroPositivo(datos().cantidad) && datos().cantidad > 0
+            && numeroPositivo(datos().precioUnitario)
+            && datos().unidad in ['g', 'kg', 'ml', 'l', 'unidad']
+            && datos().keys().hasOnly(
+                 ['precio', 'cantidad', 'unidad', 'precioUnitario', 'fecha']
+               );
+        }
       }
 
       // ---------- Equivalencias personalizadas (taza -> gramos) ----------
       match /equivalencias/{equivalenciaId} {
         allow read, delete: if esDueno(uid);
 
-        allow create, update: if esDueno(uid)
+        allow create, update: if esDueno(uid) && emailVerificado()
           && textoValido(datos().nombre, 60)
           && numeroPositivo(datos().gramos) && datos().gramos > 0
           && datos().keys().hasOnly(['nombre', 'gramos', 'medida', 'creadoEn']);
@@ -84,31 +179,58 @@ service cloud.firestore {
     }
 
     // ---------- Recetas ----------
-    // Colección de primer nivel para poder listar las públicas de todos.
+    // Colección de primer nivel por historia (antes había que listar las
+    // públicas de todos). Hoy la lectura es solo del dueño.
     match /recetas/{recetaId} {
+
+      // De qué receta es copia esta, o null si es original.
+      // Las recetas viejas no tienen el campo: por eso el 'in'.
+      function copiaDe(d) {
+        return 'copiadaDe' in d ? d.copiadaDe : null;
+      }
+
+      function esCopia(d) {
+        return copiaDe(d) != null;
+      }
 
       function esRecetaValida() {
         return textoValido(datos().titulo, 120)
-          && datos().publica is bool
           && datos().ownerId is string
           && datos().pasos is list && datos().pasos.size() <= 60
           && datos().ingredientes is list && datos().ingredientes.size() <= 80
+          // otrosCostos es opcional: las recetas viejas no lo tienen.
+          && (!('otrosCostos' in datos())
+              || (datos().otrosCostos is list && datos().otrosCostos.size() <= 20))
           && numeroPositivo(datos().unidadesProducidas)
           && numeroPositivo(datos().cantidadPorVenta)
           && numeroPositivo(datos().precioPorVenta);
       }
 
-      // Leo si es pública, o si es mía.
-      allow read: if resource.data.publica == true
-                  || esDueno(resource.data.ownerId);
+      // Solo el dueño. Antes acá decía "leo si es pública, o si es mía":
+      // ese `publica == true` era la única puerta por la que la receta de
+      // alguien salía de su cuenta. Con Explorar afuera, se cerró.
+      allow read: if esDueno(resource.data.ownerId);
 
       // Solo puedo crear recetas a MI nombre. Esto impide que alguien
       // cree una receta poniendo el uid de otra persona como dueño.
-      allow create: if esDueno(datos().ownerId) && esRecetaValida();
+      allow create: if esDueno(datos().ownerId) && emailVerificado() && esRecetaValida();
 
       // Solo el dueño edita, y no puede cambiar el dueño.
+      //
+      // Además, dos candados sobre las COPIAS. No alcanza con esconder
+      // los botones: sin esto, cualquiera que llame a la API directo
+      // podría saltearse la interfaz.
+      //
+      //  1. El título de una copia no se toca. Es de quien la escribió;
+      //     rebautizarla es lo que la haría pasar por propia.
+      //  2. `copiadaDe` no se puede cambiar ni borrar: es lo que mantiene
+      //     el candado del título aunque se edite la receta.
       allow update: if esDueno(resource.data.ownerId)
+                    && emailVerificado()
                     && datos().ownerId == resource.data.ownerId
+                    && copiaDe(datos()) == copiaDe(resource.data)
+                    && (!esCopia(resource.data)
+                        || datos().titulo == resource.data.titulo)
                     && esRecetaValida();
 
       allow delete: if esDueno(resource.data.ownerId);

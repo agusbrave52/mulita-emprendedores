@@ -1,8 +1,9 @@
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from './AuthContext.jsx'
+import VerificarCorreo from '../paginas/VerificarCorreo.jsx'
 
 export default function RutaProtegida({ children }) {
-  const { usuario, cargando } = useAuth()
+  const { usuario, cargando, correoVerificado } = useAuth()
   const location = useLocation()
 
   if (cargando) {
@@ -16,6 +17,12 @@ export default function RutaProtegida({ children }) {
 
   if (!usuario) {
     return <Navigate to="/login" state={{ desde: location.pathname }} replace />
+  }
+
+  // Sesión iniciada pero correo sin verificar: no entra a la app.
+  // Las cuentas de Google llegan acá con emailVerified en true, así que pasan.
+  if (!correoVerificado) {
+    return <VerificarCorreo />
   }
 
   return children

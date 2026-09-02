@@ -12,10 +12,18 @@ import {
   crearEquivalencia,
   borrarEquivalencia,
 } from '../data/equivalencias.js'
+import { FUNCION_CALCULADORA, funcionActiva } from '../data/perfil.js'
 import { num } from '../lib/formato.js'
+import CalculadoraCulinaria from './CalculadoraCulinaria.jsx'
+import Icono from './Icono.jsx'
 
 export default function PanelEquivalencias({ abierto, onCerrar }) {
-  const { uid } = useAuth()
+  const { uid, perfil } = useAuth()
+  // La calculadora vive acá, en el mismo lugar que las medidas, y no
+  // en la barra de abajo: es de la misma familia y así no se agrega
+  // otro ítem a una barra que ya está llena.
+  const conCalculadora = funcionActiva(perfil, FUNCION_CALCULADORA)
+  const [pestana, setPestana] = useState('tabla')
   const [propias, setPropias] = useState([])
   const [busqueda, setBusqueda] = useState('')
   const [agregando, setAgregando] = useState(false)
@@ -52,10 +60,35 @@ export default function PanelEquivalencias({ abierto, onCerrar }) {
       {abierto && <div className="panel-fondo" onClick={onCerrar} />}
       <aside className={`panel-lateral ${abierto ? 'abierto' : ''}`} aria-hidden={!abierto}>
         <div className="panel-cabecera">
-          <h2>Equivalencias</h2>
-          <button className="btn-icono" onClick={onCerrar} aria-label="Cerrar">✕</button>
+          <h2>Medidas</h2>
+          <button className="btn-icono" onClick={onCerrar} aria-label="Cerrar"><Icono nombre="cerrar" tamano={18} /></button>
         </div>
 
+        {conCalculadora && (
+          <div className="segmentado" role="tablist">
+            <button
+              role="tab"
+              aria-selected={pestana === 'tabla'}
+              className={pestana === 'tabla' ? 'activo' : ''}
+              onClick={() => setPestana('tabla')}
+            >
+              Equivalencias
+            </button>
+            <button
+              role="tab"
+              aria-selected={pestana === 'calc'}
+              className={pestana === 'calc' ? 'activo' : ''}
+              onClick={() => setPestana('calc')}
+            >
+              Calculadora
+            </button>
+          </div>
+        )}
+
+        {conCalculadora && pestana === 'calc' && <CalculadoraCulinaria uid={uid} />}
+
+        {(!conCalculadora || pestana === 'tabla') && (
+        <>
         <p className="ayuda">
           Valores aproximados de cocina. Sirven para pasar de medidas caseras a gramos.
         </p>
@@ -85,7 +118,7 @@ export default function PanelEquivalencias({ abierto, onCerrar }) {
                     onClick={() => borrarEquivalencia(uid, e.id)}
                     aria-label={`Borrar ${e.nombre}`}
                   >
-                    🗑
+                    <Icono nombre="basura" tamano={15} />
                   </button>
                 )}
               </div>
@@ -131,6 +164,8 @@ export default function PanelEquivalencias({ abierto, onCerrar }) {
           <button className="btn secundario ancho" onClick={() => setAgregando(true)}>
             + Agregar equivalencia
           </button>
+        )}
+        </>
         )}
       </aside>
     </>

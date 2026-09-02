@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260">
+  <g fill="none" stroke="#1f5c48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- Rodillo de amasar -->
+    <g transform="translate(20 28) rotate(-18)">
+      <rect x="10" y="0" width="44" height="15" rx="7.5"/>
+      <path d="M10 7.5H2M54 7.5h8"/>
+    </g>
+
+    <!-- Batidor de alambre -->
+    <g transform="translate(150 20) rotate(12)">
+      <path d="M14 0v10"/>
+      <path d="M14 10c-9 4-12 16-8 26 3 8 10 12 8 12s-5-4-2-12c4-10 1-22-8-26"/>
+      <path d="M14 10c9 4 12 16 8 26-3 8-10 12-8 12s5-4 2-12c-4-10-1-22 8-26"/>
+      <path d="M14 10v38"/>
+    </g>
+
+    <!-- Taza de medir -->
+    <g transform="translate(30 130)">
+      <path d="M2 2h34v20a12 12 0 0 1-12 12H14A12 12 0 0 1 2 22z"/>
+      <path d="M36 8h6a7 7 0 0 1 0 14h-6"/>
+      <path d="M8 12h22"/>
+    </g>
+
+    <!-- Espiga de trigo -->
+    <g transform="translate(160 120) rotate(-10)">
+      <path d="M16 52V10"/>
+      <path d="M16 14c-6-2-9-7-9-12 5 0 9 4 9 8M16 14c6-2 9-7 9-12-5 0-9 4-9 8"/>
+      <path d="M16 26c-6-2-9-7-9-12 5 0 9 4 9 8M16 26c6-2 9-7 9-12-5 0-9 4-9 8"/>
+      <path d="M16 38c-6-2-9-7-9-12 5 0 9 4 9 8M16 38c6-2 9-7 9-12-5 0-9 4-9 8"/>
+    </g>
+
+    <!-- Cuchara de madera -->
+    <g transform="translate(96 196) rotate(24)">
+      <ellipse cx="12" cy="12" rx="10" ry="13"/>
+      <path d="M12 25v30"/>
+    </g>
+
+    <!-- Bandeja con bollitos -->
+    <g transform="translate(184 200)">
+      <path d="M0 22h52"/>
+      <path d="M8 22a8 8 0 0 1 16 0M28 22a8 8 0 0 1 16 0"/>
+    </g>
+
+    <!-- Puntitos, como el lomo de la mulita -->
+    <g stroke-width="3.4" opacity=".7">
+      <path d="M118 62h.01M132 84h.01M104 96h.01M214 96h.01M74 178h.01M240 60h.01M8 96h.01M128 148h.01M246 160h.01M60 240h.01"/>
+    </g>
+  </g>
+</svg>

@@ -8,21 +8,23 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icon-192.png', 'icon-512.png'],
+      includeAssets: ['favicon.png', 'apple-touch-icon.png', 'patron-cocina.svg', 'mulita-blanca.png'],
       manifest: {
         name: 'Mulita Emprendedores',
         short_name: 'Mulita',
-        description: 'Controlá los costos y la ganancia de tus recetas para emprender con comida.',
-        theme_color: '#2f6f4e',
-        background_color: '#faf7f2',
+        description: 'Calculá el costo real de tus recetas y cuánto ganás en cada venta.',
+        theme_color: '#1c4f3e',
+        background_color: '#1f5c48',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
         lang: 'es-UY',
+        categories: ['food', 'business', 'productivity'],
         icons: [
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          // Android recorta este en círculo, por eso tiene más margen.
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

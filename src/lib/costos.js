@@ -13,6 +13,30 @@
 
 import { aBase, sonCompatibles } from './unidades.js'
 
+// ------------------------------------------------------------
+//  Tu trabajo no es un gasto como los otros
+//
+//  Gas, luz y packaging son plata que se va: la pagás y no vuelve.
+//  Tu tiempo no: esa plata te la quedás vos. Son las dos cosas
+//  que más se confunden, y separarlas es lo que permite decir
+//  "esto te pagó las horas, y ADEMÁS te quedaron $870".
+//
+//  No se lo preguntamos aparte: si escribió "Mi tiempo: $1.200"
+//  en otros costos, con eso alcanza. Es una deducción por el
+//  nombre, así que puede fallar —alguien que escriba "sueldo" o
+//  "yo" queda afuera—; por eso la pantalla nunca lo presenta
+//  como un dato exacto.
+// ------------------------------------------------------------
+export const PISTAS_TIEMPO = ['tiempo', 'hora', 'mano de obra', 'trabajo', 'mi trabajo']
+
+const sinTildes = (t) =>
+  String(t ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+
+export function esCostoDeTuTiempo(concepto) {
+  const limpio = sinTildes(concepto)
+  return PISTAS_TIEMPO.some((p) => limpio.includes(p))
+}
+
 /**
  * Precio por unidad base de un ingrediente comprado.
  * Ej: 1000 g de harina a $49  ->  0.049 $/g
@@ -61,7 +85,26 @@ export function calcularReceta(receta, catalogo = {}) {
     }
   })
 
-  const costoTotal = lineas.reduce((suma, l) => suma + l.costo, 0)
+  // Costos que no son ingredientes: gas, luz, packaging, tu tiempo…
+  // Son por TANDA, igual que la receta: si la receta rinde 24 scones,
+  // el gas que gastaste es el de esos 24.
+  const otrosCostos = (receta?.otrosCostos ?? [])
+    .map((o) => ({
+      concepto: String(o?.concepto ?? '').trim(),
+      monto: Math.max(0, Number(o?.monto) || 0),
+    }))
+    .filter((o) => o.concepto || o.monto > 0)
+
+  const costoIngredientes = lineas.reduce((suma, l) => suma + l.costo, 0)
+  const costoOtros = otrosCostos.reduce((suma, o) => suma + o.monto, 0)
+  const costoTotal = costoIngredientes + costoOtros
+
+  // El mismo `costoOtros`, partido en dos: lo que se paga y se va, y
+  // lo que es el pago de tus horas. Sumados dan costoOtros exacto.
+  const costoTiempo = otrosCostos
+    .filter((o) => esCostoDeTuTiempo(o.concepto))
+    .reduce((suma, o) => suma + o.monto, 0)
+  const costoGastos = costoOtros - costoTiempo
 
   const unidadesProducidas = Math.max(0, Number(receta?.unidadesProducidas) || 0)
   const cantidadPorVenta = Math.max(0, Number(receta?.cantidadPorVenta) || 0)
@@ -74,6 +117,15 @@ export function calcularReceta(receta, catalogo = {}) {
   const sobrantes = cantidadPorVenta > 0 ? unidadesProducidas % cantidadPorVenta : unidadesProducidas
 
   const costoPorVenta = costoPorUnidad * cantidadPorVenta
+
+  // El costo de una venta, abierto en las tres partes que necesita el
+  // cierre del día. Las tres suman costoPorVenta (hay un test).
+  const porVenta = (montoPorTanda) =>
+    unidadesProducidas > 0 ? (montoPorTanda / unidadesProducidas) * cantidadPorVenta : 0
+  const ingredientesPorVenta = porVenta(costoIngredientes)
+  const gastosPorVenta = porVenta(costoGastos)
+  const tiempoPorVenta = porVenta(costoTiempo)
+
   const gananciaPorVenta = precioPorVenta - costoPorVenta
   const gananciaTotal = gananciaPorVenta * ventasPosibles
 
@@ -92,6 +144,11 @@ export function calcularReceta(receta, catalogo = {}) {
 
   return {
     lineas,
+    otrosCostos,
+    costoIngredientes,
+    costoOtros,
+    costoTiempo,
+    costoGastos,
     costoTotal,
     costoPorUnidad,
     unidadesProducidas,
@@ -100,6 +157,9 @@ export function calcularReceta(receta, catalogo = {}) {
     ventasPosibles,
     sobrantes,
     costoPorVenta,
+    ingredientesPorVenta,
+    gastosPorVenta,
+    tiempoPorVenta,
     gananciaPorVenta,
     gananciaTotal,
     ingresoTotal,
@@ -116,6 +176,8 @@ export function calcularReceta(receta, catalogo = {}) {
 
 /**
  * ¿Qué precio de venta necesito para lograr X% de ganancia sobre el costo?
+ * Se mantiene por compatibilidad; lo bueno está en src/lib/precio.js,
+ * que además maneja el margen sobre la venta y el redondeo.
  */
 export function precioParaGanancia(costoPorVenta, porcentaje) {
   return costoPorVenta * (1 + Number(porcentaje) / 100)

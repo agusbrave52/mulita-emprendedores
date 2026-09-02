@@ -113,6 +113,50 @@ describe('calcularReceta', () => {
   })
 })
 
+describe('otros costos (gas, luz, packaging, tiempo)', () => {
+  const catalogo = { harina }
+
+  const base = {
+    ingredientes: [{ ingredienteId: 'harina', cantidad: 1000, unidad: 'g' }], // 49
+    unidadesProducidas: 10,
+    cantidadPorVenta: 2,
+    precioPorVenta: 30,
+  }
+
+  it('los suma al costo total', () => {
+    const r = calcularReceta(
+      { ...base, otrosCostos: [{ concepto: 'Gas', monto: 20 }, { concepto: 'Packaging', monto: 31 }] },
+      catalogo
+    )
+    expect(r.costoIngredientes).toBeCloseTo(49, 6)
+    expect(r.costoOtros).toBeCloseTo(51, 6)
+    expect(r.costoTotal).toBeCloseTo(100, 6)
+  })
+
+  it('afecta el costo por unidad y la ganancia', () => {
+    const sin = calcularReceta(base, catalogo)
+    const con = calcularReceta({ ...base, otrosCostos: [{ concepto: 'Gas', monto: 51 }] }, catalogo)
+    expect(sin.costoPorUnidad).toBeCloseTo(4.9, 6)
+    expect(con.costoPorUnidad).toBeCloseTo(10, 6)
+    expect(con.gananciaPorVenta).toBeLessThan(sin.gananciaPorVenta)
+  })
+
+  it('ignora filas vacías y montos negativos', () => {
+    const r = calcularReceta(
+      { ...base, otrosCostos: [{ concepto: '', monto: 0 }, { concepto: 'Luz', monto: -50 }] },
+      catalogo
+    )
+    expect(r.costoOtros).toBe(0)
+    expect(r.otrosCostos).toHaveLength(1) // queda "Luz" con monto 0
+  })
+
+  it('una receta sin otros costos sigue funcionando igual', () => {
+    const r = calcularReceta(base, catalogo)
+    expect(r.costoOtros).toBe(0)
+    expect(r.costoTotal).toBeCloseTo(r.costoIngredientes, 6)
+  })
+})
+
 describe('precioParaGanancia', () => {
   it('devuelve el precio para el porcentaje pedido', () => {
     expect(precioParaGanancia(100, 60)).toBeCloseTo(160, 6)

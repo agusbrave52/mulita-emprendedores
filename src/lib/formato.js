@@ -43,6 +43,21 @@ export function pct(n) {
   return `${numero.format(Number.isFinite(v) ? v : 0)}%`
 }
 
+/**
+ * Fecha de solo día, guardada como 'AAAA-MM-DD'.
+ *
+ * OJO con hacer new Date('2026-09-12'): JavaScript lo interpreta en UTC,
+ * y en Uruguay (UTC−3) eso muestra el día ANTERIOR. Por eso se parte
+ * el texto a mano y se arma la fecha en hora local.
+ */
+export function fechaCorta(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso ?? '').trim())
+  if (!m) return String(iso ?? '')
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+  if (Number.isNaN(d.getTime())) return String(iso)
+  return d.toLocaleDateString('es-UY', { day: '2-digit', month: 'short' })
+}
+
 export function fecha(ts) {
   if (!ts) return ''
   const d = typeof ts?.toDate === 'function' ? ts.toDate() : new Date(ts)

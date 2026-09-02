@@ -31,6 +31,14 @@ Otros comandos:
 4. **[docs/4-PLAYSTORE.md](docs/4-PLAYSTORE.md)** — empaquetar con Capacitor y subir a Google Play
 5. **[docs/5-MONETIZACION.md](docs/5-MONETIZACION.md)** — cómo ganar plata con la app
 6. **[docs/6-TU-TURNO.md](docs/6-TU-TURNO.md)** — mejoras para que las hagas vos
+7. **[docs/7-ENERGIA-Y-TIEMPO.md](docs/7-ENERGIA-Y-TIEMPO.md)** — de dónde salen los números de gas, luz y tiempo
+8. **[docs/8-PERFILES-Y-PRIVACIDAD.md](docs/8-PERFILES-Y-PRIVACIDAD.md)** — perfiles, @usuarios y qué declarar en Google Play
+9. **[docs/9-COLOR.md](docs/9-COLOR.md)** — por qué la app tiene estos colores, con la evidencia detrás
+10. **[docs/10-ICONOS.md](docs/10-ICONOS.md)** — el set de íconos propios y cómo dibujar uno nuevo
+11. **[docs/11-STORAGE.md](docs/11-STORAGE.md)** — activar las fotos: qué cuesta, qué región elegir y cómo no gastar de más
+12. **[docs/12-CAMBIAR-DE-PROYECTO.md](docs/12-CAMBIAR-DE-PROYECTO.md)** — conectar la app a otro proyecto de Firebase
+
+Y la **[política de privacidad](docs/POLITICA-DE-PRIVACIDAD.md)**, que además vive dentro de la app en `/privacidad`.
 
 ---
 

@@ -10,6 +10,7 @@ node_modules/
 
 # ---------- Salida del build (la regenera npm run build) ----------
 dist/
+docs/
 
 # ---------- Secretos: NUNCA subir ----------
 .env
@@ -19,6 +20,7 @@ dist/
 *.keystore
 *.jks
 keystore.properties
+tests/reglas/
 
 # ---------- Firebase (caché y logs locales) ----------
 .firebase/

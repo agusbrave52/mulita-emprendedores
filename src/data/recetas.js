@@ -1,14 +1,17 @@
 // ============================================================
 //  Acceso a datos de RECETAS  ->  recetas/{id}  (colección global)
 //
-//  ¿Por qué global y no dentro de users/{uid}? Porque necesitás
-//  listar "las recetas públicas de TODOS". Con una subcolección eso
-//  requiere consultas de grupo; así es más simple y más barato.
-//  La seguridad la da el campo ownerId + las reglas de Firestore.
+//  Quedó global por historia: cuando existía Explorar hacía falta
+//  listar "las recetas públicas de todos". Hoy nadie ve las recetas
+//  de nadie —las reglas exigen ser el dueño para leerlas— y mover
+//  todo a users/{uid}/recetas obligaría a migrar los datos de quien
+//  ya está usando la app, sin ganar nada. La seguridad la da el
+//  campo ownerId + las reglas de Firestore, no la ruta.
 // ============================================================
 
 import {
   collection,
+  deleteField,
   doc,
   addDoc,
   getDoc,
@@ -18,7 +21,6 @@ import {
   orderBy,
   query,
   where,
-  limit,
   serverTimestamp,
 } from 'firebase/firestore'
 import { ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage'
@@ -28,11 +30,15 @@ const RECETAS = collection(db, 'recetas')
 
 export const recetaVacia = () => ({
   titulo: '',
+  icono: 'torta',
   descripcion: '',
   imagenUrl: '',
-  publica: false,
+  // Si la receta es copia de otra, guardamos de cuál: el título de una
+  // copia queda congelado para que siga diciendo de quién era.
+  copiadaDe: null,
   pasos: [],
   ingredientes: [], // [{ ingredienteId, nombre, cantidad, unidad, snapshot }]
+  otrosCostos: [], // [{ concepto, monto }] — gas, luz, packaging, tu tiempo…
   unidadesProducidas: 0,
   cantidadPorVenta: 1,
   precioPorVenta: 0,
@@ -41,17 +47,6 @@ export const recetaVacia = () => ({
 /** Mis recetas, en tiempo real. */
 export function escucharMisRecetas(uid, onDatos, onError) {
   const q = query(RECETAS, where('ownerId', '==', uid), orderBy('actualizadoEn', 'desc'))
-  return onSnapshot(q, (s) => onDatos(s.docs.map((d) => ({ id: d.id, ...d.data() }))), onError)
-}
-
-/** Recetas públicas de todos los usuarios. */
-export function escucharRecetasPublicas(onDatos, onError, tope = 50) {
-  const q = query(
-    RECETAS,
-    where('publica', '==', true),
-    orderBy('actualizadoEn', 'desc'),
-    limit(tope)
-  )
   return onSnapshot(q, (s) => onDatos(s.docs.map((d) => ({ id: d.id, ...d.data() }))), onError)
 }
 
@@ -86,36 +81,72 @@ function normalizar(receta, uid) {
       : null,
   }))
 
+  // Costos que no son ingredientes. Se guardan tal cual: son montos
+  // fijos por tanda, no dependen de ningún catálogo.
+  const otrosCostos = (receta.otrosCostos ?? [])
+    .slice(0, 20)
+    .map((o) => ({
+      concepto: String(o?.concepto ?? '').trim().slice(0, 60),
+      monto: Math.max(0, Number(o?.monto) || 0),
+    }))
+    .filter((o) => o.concepto !== '' || o.monto > 0)
+
+  const copiadaDe = receta.copiadaDe ? String(receta.copiadaDe).slice(0, 40) : null
+
   return {
     ownerId: uid,
+    copiadaDe,
     titulo,
+    // Un emoji ocupa a lo sumo un par de caracteres; recortamos por las dudas.
+    icono: String(receta.icono ?? 'torta').slice(0, 24),
     descripcion: String(receta.descripcion ?? '').slice(0, 2000),
     imagenUrl: String(receta.imagenUrl ?? ''),
-    publica: Boolean(receta.publica),
     pasos,
     ingredientes,
+    otrosCostos,
     unidadesProducidas: Math.max(0, Number(receta.unidadesProducidas) || 0),
     cantidadPorVenta: Math.max(0, Number(receta.cantidadPorVenta) || 0),
     precioPorVenta: Math.max(0, Number(receta.precioPorVenta) || 0),
+    // Foto del costo y el precio al momento de guardar. Es lo que
+    // después deja decir "el costo subió 14% y tu precio sigue igual".
+    // Sin esto habría que reconstruir el costo viejo leyendo el
+    // historial de cada ingrediente: muchas lecturas para un aviso.
+    snapshotPrecio: receta.snapshotPrecio ?? null,
   }
 }
 
-export async function crearReceta(uid, receta, nombreAutor) {
+// Antes acá se copiaba el nombre y el @usuario del autor dentro de
+// cada receta, para firmarlas en Explorar sin leer el perfil aparte.
+// Sin Explorar, la única persona que ve la receta es su dueño: no
+// hace falta decirle quién la escribió.
+
+export async function crearReceta(uid, receta) {
   const limpia = normalizar(receta, uid)
   const ref = await addDoc(RECETAS, {
     ...limpia,
-    autorNombre: String(nombreAutor ?? '').slice(0, 60),
     creadoEn: serverTimestamp(),
     actualizadoEn: serverTimestamp(),
   })
   return ref.id
 }
 
-export async function actualizarReceta(uid, id, receta, nombreAutor) {
+// deleteField() sobre un campo que no existe no hace nada, así que
+// esto es inofensivo en las recetas nuevas.
+const SOBRANTES_VIEJOS = {
+  publica: deleteField(),
+  autorNombre: deleteField(),
+  autorUsuario: deleteField(),
+}
+
+export async function actualizarReceta(uid, id, receta) {
   const limpia = normalizar(receta, uid)
   await updateDoc(doc(db, 'recetas', id), {
     ...limpia,
-    autorNombre: String(nombreAutor ?? '').slice(0, 60),
+    // Las recetas guardadas antes de sacar Explorar todavía tienen
+    // `publica` y la firma del autor. Las reglas ya no las miran, pero
+    // dejar un `publica: true` colgado en la base es basura confusa:
+    // la primera vez que la receta se edita, se van.
+    ...SOBRANTES_VIEJOS,
     actualizadoEn: serverTimestamp(),
   })
 }

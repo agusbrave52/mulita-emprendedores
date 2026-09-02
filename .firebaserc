@@ -1,6 +1,7 @@
 {
   "projects": {
-    "MulitaBD": "mulita-emprendedores"
+    "MulitaBD": "mulita-emprendedores",
+    "mulita-emprendedores": "mulita-emprendedores-2"
   },
   "targets": {},
   "etags": {}

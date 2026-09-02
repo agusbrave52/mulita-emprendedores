@@ -1,34 +1,114 @@
 /* ============================================================
    Estilos de Mulita Emprendedores
-   Pensado mobile-first: se ve bien en el celular y se adapta
-   a pantallas grandes.
+   - Marca: verde con sesgo azulado (matiz 158-160°), saturación
+     media y fondos muy claros. La evidencia dice que la SATURACIÓN
+     y la LUMINOSIDAD mandan sobre el matiz; los verdes amarillentos
+     (lima, oliva) están evitados a propósito. Ver docs/9-COLOR.md
+   - Ganancia y pérdida usan verde azulado y bermellón, que se
+     distinguen con daltonismo, y NUNCA van solos: llevan signo.
+   - Mobile-first, con modo claro y oscuro.
    ============================================================ */
 
 :root {
-  --verde: #2f6f4e;
-  --verde-claro: #e6f1ea;
-  --verde-oscuro: #235539;
-  --crema: #faf7f2;
-  --tarjeta: #ffffff;
-  --texto: #22201d;
-  --texto-suave: #6c6660;
-  --borde: #e4ded6;
-  --rojo: #b3261e;
-  --rojo-suave: #fdecea;
-  --ambar: #8a6100;
-  --ambar-suave: #fff5e0;
+  color-scheme: light;
+
+  --marca: #276852;
+  --marca-oscura: #1c4f3e;
+  --marca-tenue: #e7f3ef;
+  --marca-borde: #c8dfd7;
+  --marca-texto: #ffffff;
+  --marca-acento: #276852;
+
+  --fondo: #f6f9f8;
+  --superficie: #ffffff;
+  --superficie-2: #edf3f1;
+  --texto: #212c28;
+  --texto-suave: #586a64;
+  --borde: #d9e3df;
+  --borde-fuerte: #799a8e;   /* controles: 3:1 contra el fondo */
+
+  --verde: #007a5c;
+  --verde-tenue: #e2f2ec;
+  --rojo: #ad4000;
+  --rojo-tenue: #fdece2;
+  --ambar: #7a5600;
+  --ambar-tenue: #fdf2da;
+
+  --patron-opacidad: .085;
   --radio: 14px;
-  --sombra: 0 1px 3px rgba(0, 0, 0, 0.06), 0 6px 18px rgba(0, 0, 0, 0.04);
+  --sombra: 0 1px 2px rgba(36, 26, 23, .05), 0 8px 24px rgba(36, 26, 23, .05);
   --alto-nav: 64px;
 }
 
-* { box-sizing: border-box; }
+/* El modo oscuro se aplica si el sistema lo pide y el usuario no
+   eligió otra cosa, o si el usuario lo eligió explícitamente. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) { color-scheme: dark; }
+}
+:root[data-tema="oscuro"] { color-scheme: dark; }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    --marca: #33715c;
+    --marca-oscura: #2a5547;
+    --marca-tenue: #293d36;
+    --marca-borde: #415d54;
+    --marca-texto: #f2f8f6;
+    --marca-acento: #89d2b7;
+
+    --fondo: #1e2422;
+    --superficie: #272f2d;
+    --superficie-2: #313a37;
+    --texto: #e9edeb;
+    --texto-suave: #a7b4af;
+    --borde: #414e49;
+    --borde-fuerte: #657b73;
+
+    --verde: #61d1b5;
+    --verde-tenue: #1d3a33;
+    --rojo: #e89e73;
+    --rojo-tenue: #3a2a1f;
+    --ambar: #dcb463;
+    --ambar-tenue: #35301c;
+
+    --patron-opacidad: .11;
+    --sombra: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 24px rgba(0, 0, 0, .35);
+  }
+}
+
+:root[data-tema="oscuro"] {
+  --marca: #33715c;
+  --marca-oscura: #2a5547;
+  --marca-tenue: #293d36;
+  --marca-borde: #415d54;
+  --marca-texto: #f2f8f6;
+  --marca-acento: #89d2b7;
+
+  --fondo: #1e2422;
+  --superficie: #272f2d;
+  --superficie-2: #313a37;
+  --texto: #e9edeb;
+  --texto-suave: #a7b4af;
+  --borde: #414e49;
+  --borde-fuerte: #657b73;
+
+  --verde: #61d1b5;
+  --verde-tenue: #1d3a33;
+  --rojo: #e89e73;
+  --rojo-tenue: #3a2a1f;
+  --ambar: #dcb463;
+  --ambar-tenue: #35301c;
+
+  --patron-opacidad: .11;
+  --sombra: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 24px rgba(0, 0, 0, .35);
+}
+
+* { box-sizing: border-box; }
 html, body, #root { height: 100%; }
 
 body {
   margin: 0;
-  background: var(--crema);
+  background: var(--fondo);
   color: var(--texto);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 16px;
@@ -36,11 +116,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+h1 { font-size: 1.5rem; margin: 0 0 .25rem; text-wrap: balance; }
 h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
 h3 { font-size: .95rem; margin: 0 0 .5rem; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .04em; }
-
-a { color: var(--verde); }
+a { color: var(--marca-acento); }
 
 /* ---------- Estructura ---------- */
 
@@ -48,52 +127,48 @@ a { color: var(--verde); }
 
 .barra-superior {
   position: sticky; top: 0; z-index: 20;
-  display: flex; align-items: center; justify-content: space-between;
-  gap: .5rem;
-  padding: .6rem 1rem;
-  padding-top: calc(.6rem + env(safe-area-inset-top));
-  background: var(--verde); color: #fff;
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  padding: .5rem 1rem;
+  padding-top: calc(.5rem + env(safe-area-inset-top));
+  background: var(--marca-oscura); color: var(--marca-texto);
 }
 
-.marca { display: flex; align-items: center; gap: .6rem; }
-.marca .logo { font-size: 1.6rem; }
-.marca strong { display: block; line-height: 1.1; }
-.marca small { display: block; font-size: .7rem; opacity: .85; }
-.marca.grande { justify-content: center; margin-bottom: 1rem; color: var(--verde); }
-.marca.grande .logo { font-size: 2.4rem; }
+.marca { display: flex; align-items: center; gap: .55rem; }
+.marca img { height: 30px; width: auto; display: block; }
+.marca strong { display: block; line-height: 1.1; font-size: 1rem; }
+.marca small { display: block; font-size: .68rem; opacity: .82; letter-spacing: .04em; }
 
-.acciones-superior { display: flex; align-items: center; gap: .4rem; }
+.acciones-superior { display: flex; align-items: center; gap: .2rem; }
+
 .usuario {
-  font-size: .85rem; max-width: 8rem;
+  font-size: .85rem; max-width: 7.5rem;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   color: inherit; text-decoration: none;
   padding: .3rem .5rem; border-radius: 8px;
 }
-a.usuario:hover { background: rgba(255, 255, 255, .15); text-decoration: underline; }
+a.usuario:hover { background: rgba(255, 255, 255, .14); text-decoration: underline; }
 
 .contenido { padding: 1rem; max-width: 900px; margin: 0 auto; }
 .pagina { display: flex; flex-direction: column; gap: 1rem; }
 
 .barra-inferior {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
-  display: grid; grid-template-columns: repeat(4, 1fr);
-  background: #fff; border-top: 1px solid var(--borde);
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  background: var(--superficie); border-top: 1px solid var(--borde);
   padding-bottom: env(safe-area-inset-bottom);
 }
-
 .nav-item {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px; padding: .5rem 0; height: var(--alto-nav);
-  font-size: .7rem; color: var(--texto-suave); text-decoration: none;
+  font-size: .68rem; color: var(--texto-suave); text-decoration: none;
 }
-.nav-item span:first-child { font-size: 1.25rem; }
-.nav-item.active { color: var(--verde); font-weight: 600; }
-.nav-destacado.active { color: var(--verde); }
+.nav-item .icono { margin-bottom: 1px; }
+.nav-item.active { color: var(--marca-acento); font-weight: 600; }
 
 /* ---------- Tarjetas y formularios ---------- */
 
 .tarjeta {
-  background: var(--tarjeta);
+  background: var(--superficie);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
   padding: 1rem;
@@ -107,18 +182,20 @@ a.usuario:hover { background: rgba(255, 255, 255, .15); text-decoration: underli
   width: 100%;
   padding: .65rem .75rem;
   font-size: 1rem; font-family: inherit;
-  color: var(--texto); background: #fff;
-  border: 1px solid var(--borde); border-radius: 10px;
+  color: var(--texto); background: var(--superficie);
+  /* borde-fuerte y no borde: WCAG pide 3:1 en bordes de controles */
+  border: 1px solid var(--borde-fuerte); border-radius: 10px;
 }
-.input:focus { outline: 2px solid var(--verde); outline-offset: 1px; border-color: var(--verde); }
+.input:focus { outline: 2px solid var(--marca); outline-offset: 1px; border-color: var(--marca); }
 .input.chico { padding: .45rem .55rem; font-size: .9rem; }
+.input:disabled { opacity: .6; }
 textarea.input { resize: vertical; }
 
 .check { display: flex; gap: .6rem; align-items: flex-start; margin-top: .5rem; }
+.check input { accent-color: var(--marca); margin-top: .25rem; }
 .check small { display: block; color: var(--texto-suave); font-size: .78rem; }
 
-.grilla-2 { display: grid; grid-template-columns: 1fr; gap: 0 .75rem; }
-.grilla-3 { display: grid; grid-template-columns: 1fr; gap: 0 .75rem; }
+.grilla-2, .grilla-3 { display: grid; grid-template-columns: 1fr; gap: 0 .75rem; }
 @media (min-width: 560px) {
   .grilla-2 { grid-template-columns: 1fr 1fr; }
   .grilla-3 { grid-template-columns: 1fr 1fr 1fr; }
@@ -130,15 +207,17 @@ textarea.input { resize: vertical; }
   display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
   padding: .7rem 1.1rem;
   font-size: .95rem; font-weight: 600; font-family: inherit;
-  color: #fff; background: var(--verde);
-  border: none; border-radius: 10px; cursor: pointer;
-  text-decoration: none;
+  color: var(--marca-texto); background: var(--marca);
+  border: none; border-radius: 10px; cursor: pointer; text-decoration: none;
 }
-.btn:hover { background: var(--verde-oscuro); }
+.btn:hover { background: var(--marca-oscura); }
 .btn:disabled { opacity: .6; cursor: default; }
-.btn.secundario { background: var(--verde-claro); color: var(--verde-oscuro); }
-.btn.secundario:hover { background: #d6e7dd; }
+.btn.secundario { background: var(--marca-tenue); color: var(--marca-acento); border: 1px solid var(--marca-borde); }
+.btn.secundario:hover { background: var(--marca-borde); }
 .btn.ancho { width: 100%; }
+.btn:focus-visible, .btn-icono:focus-visible, .btn-texto:focus-visible {
+  outline: 2px solid var(--marca); outline-offset: 2px;
+}
 
 .btn-icono {
   display: inline-flex; align-items: center; justify-content: center;
@@ -146,49 +225,122 @@ textarea.input { resize: vertical; }
   font-size: 1.05rem; background: transparent;
   border: none; border-radius: 10px; cursor: pointer; color: inherit;
 }
-.btn-icono:hover { background: rgba(0, 0, 0, .06); }
+.btn-icono:hover { background: rgba(128, 128, 128, .15); }
 .btn-icono.chico { min-width: 28px; height: 28px; font-size: .85rem; }
+.btn-icono.activo { color: var(--marca-acento); }
 
 .btn-texto {
   background: none; border: none; cursor: pointer;
   color: inherit; font: inherit; text-decoration: underline; padding: .35rem;
+  /* inline-flex para que el ícono quede AL LADO del texto y no arriba */
+  display: inline-flex; align-items: center; gap: .35rem;
 }
-.btn-texto.centro { display: block; margin: .5rem auto 0; color: var(--verde); }
+.btn-texto .icono { text-decoration: none; }
+.btn-texto.centro { display: block; margin: .5rem auto 0; color: var(--marca-acento); }
+/* Borrar no se pinta igual que "ver más". Es la única acción de la
+   app que no se puede deshacer, y tiene que verse distinta ANTES de
+   tocarla, no solo en el cartel de confirmación. */
+.btn-texto.peligro { color: var(--rojo); }
+
+/* Un formulario con varias tarjetas adentro respira igual que .pagina */
+.form-receta { display: flex; flex-direction: column; gap: 1rem; }
 
 .fila { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 .fila.entre { justify-content: space-between; }
 .acciones-finales { margin-bottom: 1rem; }
 
+/* ---------- Íconos ---------- */
+/* Dibujados a mano en componentes/Icono.jsx. Heredan el color del
+   texto (currentColor), así funcionan en claro y en oscuro sin
+   duplicar nada. */
+.icono { display: block; flex-shrink: 0; }
+.btn .icono, .chip-agregar .icono, .tabs button .icono { margin-right: -.1rem; }
+.chip-agregar { display: inline-flex; align-items: center; gap: .35rem; }
+.tabs button { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; }
+.btn-icono .icono { pointer-events: none; }
+
 /* ---------- Mensajes ---------- */
 
 .ayuda { color: var(--texto-suave); font-size: .85rem; margin: 0; }
 .ayuda.centro { text-align: center; }
-.error { background: var(--rojo-suave); color: var(--rojo); padding: .6rem .8rem; border-radius: 10px; font-size: .88rem; margin: .5rem 0; }
-.aviso { background: var(--ambar-suave); color: var(--ambar); padding: .6rem .8rem; border-radius: 10px; font-size: .88rem; margin: .5rem 0; }
+.error { background: var(--rojo-tenue); color: var(--rojo); padding: .6rem .8rem; border-radius: 10px; font-size: .88rem; margin: .5rem 0; }
+.aviso { background: var(--ambar-tenue); color: var(--ambar); padding: .6rem .8rem; border-radius: 10px; font-size: .88rem; margin: .5rem 0; }
+.exito { background: var(--verde-tenue); color: var(--verde); padding: .6rem .8rem; border-radius: 10px; font-size: .88rem; margin: .5rem 0; }
 .bueno { color: var(--verde); }
 .malo { color: var(--rojo); }
-.destacado { color: var(--verde-oscuro); font-weight: 600; }
+.destacado { color: var(--marca-acento); font-weight: 600; }
 
 .vacio { text-align: center; padding: 2rem 1rem; color: var(--texto-suave); }
 
 .calculo-vivo {
-  background: var(--verde-claro); color: var(--verde-oscuro);
+  background: var(--marca-tenue); color: var(--marca-acento);
   padding: .6rem .8rem; border-radius: 10px; font-size: .9rem; margin: .75rem 0 0;
 }
 
-/* ---------- Login ---------- */
+/* ---------- Login: fondo de cocina ---------- */
 
-.login { min-height: 100dvh; display: grid; place-items: center; padding: 1rem; }
-.login-caja {
-  width: 100%; max-width: 400px;
-  background: #fff; border: 1px solid var(--borde);
-  border-radius: 18px; padding: 1.5rem; box-shadow: var(--sombra);
+.login {
+  position: relative; isolation: isolate;
+  min-height: 100dvh; display: grid; place-items: center; padding: 1.25rem;
+  background:
+    radial-gradient(120% 90% at 50% 0%, var(--marca-tenue) 0%, var(--fondo) 62%);
 }
-.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; background: var(--crema); border-radius: 10px; padding: .25rem; margin: 1rem 0; }
-.tabs button { padding: .5rem; border: none; background: transparent; border-radius: 8px; cursor: pointer; font: inherit; font-size: .9rem; color: var(--texto-suave); }
-.tabs button.activo { background: #fff; color: var(--verde-oscuro); font-weight: 600; box-shadow: var(--sombra); }
+.login::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: url('/patron-cocina.svg') repeat;
+  background-size: 240px 240px;
+  opacity: var(--patron-opacidad);
+}
+.login-caja {
+  width: 100%; max-width: 420px;
+  background: var(--superficie); border: 1px solid var(--borde);
+  border-radius: 20px; padding: 1.5rem; box-shadow: var(--sombra);
+}
+.marca-login {
+  display: flex; align-items: center; justify-content: center; gap: .9rem;
+  margin-bottom: .9rem;
+}
+.marca-login img {
+  width: 66px; height: 66px; border-radius: 16px; display: block;
+  box-shadow: var(--sombra);
+}
+.marca-login strong {
+  display: block; font-size: 1.65rem; line-height: 1;
+  color: var(--marca-acento); letter-spacing: -.01em;
+}
+.marca-login small {
+  display: block; font-size: .72rem; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--texto-suave); margin-top: .2rem;
+}
+.lema { text-align: center; font-size: .92rem; color: var(--texto-suave); margin: 0 0 1rem; text-wrap: balance; }
+
+.tabs {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .25rem;
+  background: var(--superficie-2); border-radius: 10px; padding: .25rem; margin: 1rem 0;
+}
+.tabs button {
+  padding: .5rem .25rem; border: none; background: transparent; border-radius: 8px;
+  cursor: pointer; font: inherit; font-size: .9rem; color: var(--texto-suave);
+}
+.tabs button.activo { background: var(--superficie); color: var(--marca-acento); font-weight: 600; box-shadow: var(--sombra); }
+
 .separador { display: flex; align-items: center; gap: .75rem; margin: 1rem 0; color: var(--texto-suave); font-size: .8rem; }
 .separador::before, .separador::after { content: ''; flex: 1; height: 1px; background: var(--borde); }
+
+.pie-legal { text-align: center; font-size: .75rem; color: var(--texto-suave); margin-top: 1rem; }
+
+/* ---------- Fuerza de la contraseña ---------- */
+
+.barra-fuerza { height: 5px; border-radius: 3px; background: var(--borde); overflow: hidden; margin-top: .35rem; }
+.barra-fuerza > div { height: 100%; border-radius: 3px; transition: width .2s ease; }
+.fuerza-1 > div { width: 25%; background: var(--rojo); }
+.fuerza-2 > div { width: 50%; background: var(--ambar); }
+.fuerza-3 > div { width: 75%; background: var(--ambar); }
+.fuerza-4 > div { width: 100%; background: var(--verde); }
+
+.estado-usuario { font-size: .78rem; margin-top: .2rem; }
+.estado-usuario.libre { color: var(--verde); }
+.estado-usuario.ocupado { color: var(--rojo); }
 
 /* ---------- Listas ---------- */
 
@@ -197,18 +349,17 @@ textarea.input { resize: vertical; }
 }
 .lista-simple { gap: .25rem; }
 .lista-simple li { padding-left: 1rem; position: relative; }
-.lista-simple li::before { content: '•'; position: absolute; left: 0; color: var(--verde); }
+.lista-simple li::before { content: '•'; position: absolute; left: 0; color: var(--marca-acento); }
 
 .item { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .75rem; }
 .item-info { min-width: 0; }
 .item-acciones { display: flex; gap: .15rem; flex-shrink: 0; }
 
 .linea-receta {
-  display: grid;
-  grid-template-columns: 1fr 4.5rem 4rem auto auto;
+  display: grid; grid-template-columns: 1fr 4.5rem 4rem auto auto;
   gap: .35rem; align-items: center;
 }
-.costo-linea { font-size: .85rem; font-weight: 600; color: var(--verde-oscuro); text-align: right; min-width: 4.5rem; }
+.costo-linea { font-size: .85rem; font-weight: 600; color: var(--marca-acento); text-align: right; min-width: 4.5rem; }
 @media (max-width: 520px) {
   .linea-receta { grid-template-columns: 1fr 1fr; grid-template-areas: 'ing ing' 'cant uni' 'costo quitar'; }
   .linea-receta > *:nth-child(1) { grid-area: ing; }
@@ -223,6 +374,234 @@ textarea.input { resize: vertical; }
 .paso-acciones { display: flex; flex-direction: column; }
 .lista-pasos-ver { padding-left: 1.25rem; display: flex; flex-direction: column; gap: .6rem; margin: 0; }
 
+/* ---------- Otros costos ---------- */
+
+.chips { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .75rem; }
+.chip-agregar {
+  font: inherit; font-size: .82rem;
+  padding: .3rem .65rem; cursor: pointer;
+  background: var(--marca-tenue); color: var(--marca-acento);
+  border: 1px solid var(--marca-borde); border-radius: 999px;
+}
+.chip-agregar:hover { background: var(--marca-borde); }
+.chip-agregar:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+.chip-agregar.activo { background: var(--marca); color: var(--marca-texto); border-color: var(--marca); }
+
+.linea-otro { display: grid; grid-template-columns: 1fr 5.5rem auto auto; gap: .3rem; align-items: center; }
+
+/* ---------- Ingredientes de la receta: lista legible ---------- */
+
+.lista-ingredientes-receta { list-style: none; margin: 0 0 .75rem; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+
+.linea-legible {
+  width: 100%;
+  display: grid; grid-template-columns: 1fr auto auto;
+  gap: .6rem; align-items: center;
+  padding: .7rem .8rem;
+  font: inherit; text-align: left; color: inherit;
+  background: var(--superficie-2);
+  border: 1px solid var(--borde); border-radius: 10px; cursor: pointer;
+}
+.linea-legible:hover { background: var(--marca-tenue); border-color: var(--marca-borde); }
+.linea-legible:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+.linea-legible.rota { border-color: var(--rojo); }
+.linea-texto { display: flex; flex-direction: column; min-width: 0; }
+.linea-texto strong { font-size: .98rem; }
+.linea-texto small { font-size: .8rem; color: var(--texto-suave); }
+.linea-legible.rota .linea-texto small { color: var(--rojo); }
+.linea-costo { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.linea-flecha { color: var(--texto-suave); }
+
+/* ---------- Modal ---------- */
+
+.modal-fondo {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(0, 0, 0, .5);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 0;
+}
+@media (min-width: 620px) {
+  .modal-fondo { align-items: center; padding: 1.5rem; }
+}
+
+.modal {
+  width: 100%; max-width: 520px;
+  max-height: 92dvh;
+  display: flex; flex-direction: column;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -8px 40px rgba(0, 0, 0, .3);
+  animation: subir .18s ease-out;
+}
+@media (min-width: 620px) {
+  .modal { border-radius: 18px; animation: aparecer .15s ease-out; }
+}
+@keyframes subir { from { transform: translateY(24px); opacity: .6; } }
+@keyframes aparecer { from { transform: scale(.97); opacity: 0; } }
+
+.modal-cabecera {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .9rem 1rem .6rem;
+  border-bottom: 1px solid var(--borde);
+}
+.modal-cabecera h2 { margin: 0; font-size: 1.05rem; }
+
+.modal-cuerpo {
+  padding: 1rem; overflow-y: auto;
+  display: flex; flex-direction: column; gap: .6rem;
+}
+
+/* 🐛 Sin esto, el historial de precios no se podía leer entero.
+   `.modal-cuerpo` es un flex column, y en un flex column los hijos se
+   ENCOGEN por defecto (flex-shrink: 1). El bloque `.historial` tiene
+   `overflow: hidden` para redondear las esquinas, así que al encogerse
+   recortaba la lista y esas filas quedaban INALCANZABLES: no había
+   barra de scroll en ningún lado, porque el cuerpo del modal creía
+   que todo entraba.
+   Medido en el navegador: la lista necesitaba 1425px, quedaba en 242px,
+   y se veían 3 de 25 filas.
+   flex-shrink: 0 hace que cada hijo conserve su alto real y que el
+   scroll aparezca donde tiene que estar: en el cuerpo del modal. */
+.modal-cuerpo > * { flex-shrink: 0; }
+
+.modal-pie {
+  display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
+  padding: .8rem 1rem;
+  padding-bottom: calc(.8rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--borde);
+  background: var(--superficie); border-radius: 0 0 18px 18px;
+}
+
+/* Lista de ingredientes para elegir dentro del modal */
+.lista-elegibles { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.elegible {
+  width: 100%;
+  display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+  padding: .65rem .75rem;
+  font: inherit; text-align: left; color: inherit;
+  background: var(--superficie-2); border: 1px solid var(--borde);
+  border-radius: 10px; cursor: pointer;
+}
+.elegible:hover { background: var(--marca-tenue); border-color: var(--marca-borde); }
+.elegible:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+.elegible-nombre { min-width: 0; }
+.elegible-nombre small { color: var(--texto-suave); }
+.elegible-precio { font-size: .8rem; color: var(--texto-suave); white-space: nowrap; }
+
+.elegido {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem;
+  padding: .75rem;
+  background: var(--marca-tenue); border: 1px solid var(--marca-borde); border-radius: 10px;
+}
+
+.costo-grande {
+  display: flex; flex-direction: column; align-items: center; gap: .1rem;
+  padding: .9rem;
+  background: var(--verde-tenue); border-radius: 10px;
+}
+.costo-grande strong { font-size: 1.7rem; color: var(--verde); font-variant-numeric: tabular-nums; }
+
+.titulo-grupo {
+  margin: .6rem 0 .1rem; font-size: .7rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .06em; color: var(--texto-suave);
+}
+
+/* ---------- Lista de productos (sección Ingredientes) ---------- */
+
+.lista-productos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45rem; }
+.producto {
+  width: 100%;
+  display: grid; grid-template-columns: 1fr auto auto;
+  gap: .6rem; align-items: center;
+  padding: .75rem .85rem;
+  font: inherit; text-align: left; color: inherit;
+  background: var(--superficie); border: 1px solid var(--borde);
+  border-radius: 12px; cursor: pointer; box-shadow: var(--sombra);
+}
+.producto:hover { border-color: var(--marca-borde); background: var(--marca-tenue); }
+.producto:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+.producto-datos { display: flex; flex-direction: column; min-width: 0; }
+.producto-datos strong { font-size: 1rem; }
+.producto-unitario { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
+.producto-unitario strong { color: var(--marca-acento); font-variant-numeric: tabular-nums; }
+.producto-unitario small { font-size: .72rem; color: var(--texto-suave); }
+
+/* ---------- Historial de precios ---------- */
+
+.historial { border: 1px solid var(--borde); border-radius: 10px; overflow: hidden; }
+.historial-resumen {
+  width: 100%;
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  padding: .7rem .8rem;
+  font: inherit; text-align: left; color: inherit;
+  background: var(--superficie-2); border: none; cursor: pointer;
+}
+.historial-resumen:hover { background: var(--marca-tenue); }
+.historial-resumen small { display: block; font-size: .8rem; color: var(--texto-suave); }
+
+.lista-historial { list-style: none; margin: 0; padding: 0; }
+.lista-historial li {
+  display: grid; grid-template-columns: auto 1fr auto;
+  gap: .5rem; align-items: center;
+  padding: .55rem .8rem; border-top: 1px solid var(--borde);
+  font-size: .85rem;
+}
+.historial-fecha { color: var(--texto-suave); white-space: nowrap; }
+.historial-precio { display: flex; flex-direction: column; }
+.historial-precio small { color: var(--texto-suave); font-size: .75rem; }
+.historial-dif { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- Copiar receta: asociación de ingredientes ---------- */
+
+.lista-asociacion { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .75rem; }
+.asociacion {
+  display: flex; flex-direction: column; gap: .4rem;
+  padding: .8rem;
+  background: var(--superficie-2); border: 1px solid var(--borde); border-radius: 12px;
+}
+.asociacion.omitida { opacity: .6; }
+.asociacion-origen { display: flex; flex-direction: column; }
+.tabs.chico { margin: 0; }
+.tabs.chico button { font-size: .8rem; padding: .4rem .25rem; }
+
+/* Botón de tema en la pantalla de login */
+.tema-login {
+  position: absolute; top: 1rem; right: 1rem; z-index: 2;
+  width: 40px; height: 40px;
+  display: grid; place-items: center; font-size: 1.05rem;
+  background: var(--superficie); color: inherit;
+  border: 1px solid var(--borde); border-radius: 10px; cursor: pointer;
+}
+.tema-login:hover { background: var(--superficie-2); }
+.tema-login:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+
+/* ---------- Calculadora ---------- */
+
+.estimador {
+  background: var(--superficie-2); border: 1px solid var(--borde);
+  border-radius: var(--radio); padding: .9rem; margin-bottom: .75rem;
+  display: flex; flex-direction: column; gap: .5rem;
+}
+.estimador-cabecera { display: flex; align-items: center; justify-content: space-between; }
+.estimador-cabecera h3 { margin: 0; }
+.estimador .tabs { margin: 0 0 .25rem; background: var(--superficie); }
+.estimador .tabs button { font-size: .85rem; padding: .5rem .25rem; }
+.estimador .campo { margin-bottom: .5rem; }
+
+.resultado {
+  background: var(--verde-tenue); border: 1px solid var(--borde);
+  border-radius: 10px; padding: .75rem;
+  display: flex; flex-direction: column; gap: .35rem;
+}
+.resultado-monto { font-size: 1.6rem; font-weight: 700; color: var(--verde); line-height: 1.1; }
+
+.precios summary { cursor: pointer; font-size: .85rem; font-weight: 600; color: var(--marca-acento); padding: .35rem 0; }
+.precios[open] summary { margin-bottom: .5rem; }
+.lista-fuentes { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; font-size: .85rem; }
+.lista-fuentes li { padding-bottom: .6rem; border-bottom: 1px solid var(--borde); }
+.lista-fuentes li:last-child { border-bottom: none; }
+
 /* ---------- Recetas ---------- */
 
 .grilla-recetas { display: grid; grid-template-columns: 1fr; gap: .75rem; }
@@ -230,12 +609,58 @@ textarea.input { resize: vertical; }
 
 .receta-card { display: flex; gap: .75rem; align-items: center; padding: .6rem; text-decoration: none; color: inherit; }
 .receta-thumb { width: 72px; height: 72px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
-.receta-thumb.placeholder { display: grid; place-items: center; background: var(--verde-claro); font-size: 1.8rem; }
+.receta-thumb.placeholder { display: grid; place-items: center; background: var(--marca-tenue); color: var(--marca-acento); }
 .receta-info { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
 .receta-info small { font-size: .78rem; }
-.etiqueta { align-self: flex-start; margin-top: .2rem; font-size: .68rem; padding: .1rem .45rem; border-radius: 999px; background: var(--verde-claro); color: var(--verde-oscuro); }
+.etiqueta { align-self: flex-start; margin-top: .2rem; font-size: .68rem; padding: .1rem .45rem; border-radius: 999px; background: var(--marca-tenue); color: var(--marca-acento); }
 
 .foto-receta { width: 100%; max-height: 260px; object-fit: cover; border-radius: var(--radio); }
+.foto-receta.placeholder {
+  height: 150px; display: grid; place-items: center;
+  background: var(--marca-tenue); border: 1px solid var(--marca-borde);
+  color: var(--marca-acento);
+}
+
+/* ---------- Selector de ícono de receta ---------- */
+
+.fila-titulo { display: grid; grid-template-columns: auto 1fr; gap: .75rem; align-items: start; }
+
+.selector-icono { position: relative; }
+.icono-actual {
+  position: relative;
+  width: 62px; height: 46px;
+  display: grid; place-items: center;
+  color: var(--marca-acento);
+  background: var(--marca-tenue); color: inherit;
+  border: 1px solid var(--marca-borde); border-radius: 10px; cursor: pointer;
+}
+.icono-actual:hover { background: var(--marca-borde); }
+.icono-actual:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+.icono-lapiz { position: absolute; right: 2px; bottom: 0; font-size: .62rem; opacity: .75; }
+
+.paleta-iconos {
+  position: absolute; z-index: 25; top: calc(100% + .4rem); left: 0;
+  width: min(320px, 78vw);
+  max-height: 60vh; overflow-y: auto;
+  background: var(--superficie); border: 1px solid var(--borde);
+  border-radius: var(--radio); box-shadow: var(--sombra); padding: .8rem;
+}
+.paleta-cabecera { display: flex; align-items: center; justify-content: space-between; margin-bottom: .4rem; }
+.grupo-iconos { margin-bottom: .6rem; }
+.grupo-iconos h4 {
+  margin: 0 0 .3rem; font-size: .7rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .06em; color: var(--texto-suave);
+}
+.rejilla-iconos { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: .25rem; }
+.opcion-icono {
+  aspect-ratio: 1; display: grid; place-items: center;
+  color: var(--texto);
+  background: transparent; border: 1px solid transparent;
+  border-radius: 8px; cursor: pointer;
+}
+.opcion-icono:hover { background: var(--superficie-2); }
+.opcion-icono.activo { background: var(--marca-tenue); border-color: var(--marca); }
+.opcion-icono:focus-visible { outline: 2px solid var(--marca); outline-offset: 1px; }
 .vista-previa { width: 100%; max-height: 200px; object-fit: cover; border-radius: 10px; margin-bottom: .75rem; }
 
 /* ---------- Resumen de costos ---------- */
@@ -245,26 +670,29 @@ textarea.input { resize: vertical; }
 .grilla-datos { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 @media (min-width: 560px) { .grilla-datos { grid-template-columns: repeat(3, 1fr); } }
 
-.dato { background: var(--crema); border: 1px solid var(--borde); border-radius: 10px; padding: .55rem .7rem; display: flex; flex-direction: column; gap: .1rem; }
+.dato { background: var(--superficie-2); border: 1px solid var(--borde); border-radius: 10px; padding: .55rem .7rem; display: flex; flex-direction: column; gap: .1rem; }
 .dato-etiqueta { font-size: .72rem; color: var(--texto-suave); line-height: 1.25; }
-.dato-valor { font-size: 1.05rem; font-weight: 700; }
-.dato.destacado { background: var(--verde-claro); border-color: #c9dfd2; }
+.dato-valor { font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dato.destacado { background: var(--marca-tenue); border-color: var(--marca-borde); }
 .dato.bueno .dato-valor { color: var(--verde); }
 .dato.malo .dato-valor { color: var(--rojo); }
 
 .tabla { width: 100%; border-collapse: collapse; font-size: .85rem; }
 .tabla th { text-align: left; color: var(--texto-suave); font-weight: 600; border-bottom: 1px solid var(--borde); padding: .35rem .25rem; }
 .tabla td { padding: .35rem .25rem; border-bottom: 1px solid var(--borde); }
-.tabla .der { text-align: right; }
+.tabla .der { text-align: right; font-variant-numeric: tabular-nums; }
+.tabla-scroll { overflow-x: auto; }
 .fila-rota { color: var(--rojo); }
+.fila-otro td:first-child { color: var(--texto-suave); }
+.fila-total td { font-weight: 700; border-top: 2px solid var(--borde); border-bottom: none; }
 
 /* ---------- Panel lateral ---------- */
 
-.panel-fondo { position: fixed; inset: 0; background: rgba(0, 0, 0, .35); z-index: 30; }
+.panel-fondo { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); z-index: 30; }
 .panel-lateral {
   position: fixed; top: 0; right: 0; bottom: 0; z-index: 31;
   width: min(360px, 88vw);
-  background: #fff; border-left: 1px solid var(--borde);
+  background: var(--superficie); border-left: 1px solid var(--borde);
   padding: 1rem; padding-top: calc(1rem + env(safe-area-inset-top));
   overflow-y: auto;
   transform: translateX(100%); transition: transform .22s ease;
@@ -273,18 +701,817 @@ textarea.input { resize: vertical; }
 .panel-lateral.abierto { transform: translateX(0); }
 .panel-cabecera { display: flex; align-items: center; justify-content: space-between; }
 .panel-cabecera h2 { margin: 0; }
-
 .lista-equivalencias li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .45rem .1rem; border-bottom: 1px solid var(--borde); }
 .lista-equivalencias small { display: block; color: var(--texto-suave); font-size: .75rem; }
 .equiv-valor { display: flex; align-items: center; gap: .25rem; font-weight: 600; white-space: nowrap; }
 .form-equivalencia { display: flex; flex-direction: column; gap: .5rem; }
 
+/* ---------- Perfil ---------- */
+
+.cabecera-perfil { display: flex; align-items: center; gap: 1rem; }
+.avatar {
+  width: 68px; height: 68px; border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: var(--marca); color: var(--marca-texto);
+  font-size: 1.7rem; font-weight: 700;
+}
+.arroba { color: var(--texto-suave); font-size: .9rem; }
+.estadisticas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.estadistica { text-align: center; background: var(--superficie-2); border: 1px solid var(--borde); border-radius: 10px; padding: .6rem .4rem; }
+.estadistica strong { display: block; font-size: 1.3rem; color: var(--marca-acento); }
+.estadistica span { font-size: .72rem; color: var(--texto-suave); }
+
+/* ---------- Documento legal ---------- */
+
+.documento { max-width: 700px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+.documento h1 { margin-bottom: .25rem; }
+.documento h2 { margin-top: 2rem; font-size: 1.15rem; color: var(--marca-acento); }
+.documento p, .documento li { font-size: .95rem; }
+.documento ul { padding-left: 1.2rem; display: flex; flex-direction: column; gap: .4rem; }
+.documento .actualizado { font-size: .8rem; color: var(--texto-suave); }
+.documento .tabla { margin: .5rem 0; }
+
 /* ---------- Carga ---------- */
 
 .pantalla-carga { min-height: 60dvh; display: grid; place-items: center; gap: .75rem; color: var(--texto-suave); }
-.spinner { width: 32px; height: 32px; border: 3px solid var(--verde-claro); border-top-color: var(--verde); border-radius: 50%; animation: girar .8s linear infinite; }
+.spinner { width: 32px; height: 32px; border: 3px solid var(--borde); border-top-color: var(--marca); border-radius: 50%; animation: girar .8s linear infinite; }
 @keyframes girar { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ============================================================
+   NUEVO: simulador de escalado, compartir, inicio rápido,
+   aviso de conexión.
+   ============================================================ */
+
+.fila.envolver { flex-wrap: wrap; }
+
+/* ---------- Notas con tono ---------- */
+
+.nota-buena,
+.nota-cuidado {
+  display: flex; align-items: flex-start; gap: .5rem;
+  padding: .6rem .8rem; border-radius: 10px;
+  font-size: .88rem; margin: .6rem 0; line-height: 1.45;
+}
+.nota-buena { background: var(--verde-tenue); color: var(--verde); }
+.nota-cuidado { background: var(--ambar-tenue); color: var(--ambar); }
+.nota-buena .icono,
+.nota-cuidado .icono { flex: none; margin-top: .12rem; }
+/* El texto tiene que ser UN solo ítem del flex. Si no, cada <strong>
+   se vuelve una columna aparte y el mensaje queda en escalera. */
+.nota-buena > span,
+.nota-cuidado > span { flex: 1; min-width: 0; }
+
+/* ---------- Chips de opción ---------- */
+
+.chip {
+  border: 1px solid var(--borde-fuerte); background: var(--superficie);
+  color: var(--texto); border-radius: 999px;
+  padding: .38rem .75rem; font-size: .84rem; font-weight: 500;
+  cursor: pointer; transition: background .15s, border-color .15s;
+}
+.chip:hover { background: var(--superficie-2); }
+.chip:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+.chip.activo {
+  background: var(--marca); color: var(--marca-texto); border-color: var(--marca);
+}
+.chip.chico { padding: .26rem .6rem; font-size: .78rem; }
+
+/* ---------- Modal más ancho (inicio rápido) ---------- */
+
+.modal.ancho { max-width: 620px; }
+
+.input.grande { font-size: 1.35rem; font-weight: 600; text-align: center; }
+
+/* ---------- Bloques del simulador ---------- */
+
+.bloque-escalado {
+  border-top: 1px solid var(--borde);
+  padding-top: .9rem; margin-top: 1rem;
+}
+.bloque-escalado h3 {
+  margin: 0 0 .5rem; font-size: .95rem;
+  display: flex; align-items: center; gap: .4rem;
+}
+.bloque-plata {
+  background: var(--marca-tenue); border: 1px solid var(--marca-borde);
+  border-radius: var(--radio); padding: .9rem; margin-top: 1rem;
+}
+.bloque-plata h3 { color: var(--marca-acento); }
+
+.aviso-simulacion {
+  background: var(--ambar-tenue); border: 1px solid rgba(122, 86, 0, .22);
+  border-radius: var(--radio); padding: .9rem; margin-top: 1rem;
+}
+.aviso-simulacion h3 { color: var(--ambar); }
+.aviso-simulacion p { font-size: .87rem; line-height: 1.5; margin: 0 0 .55rem; color: var(--texto); }
+
+.lista-avisos { margin: .6rem 0; padding-left: 1.05rem; }
+.lista-avisos li { font-size: .86rem; line-height: 1.5; margin-bottom: .55rem; color: var(--texto); }
+
+/* ---------- Ingredientes escalados ---------- */
+
+.lista-escalado { list-style: none; margin: 0; padding: 0; }
+.lista-escalado li {
+  display: flex; justify-content: space-between; align-items: center; gap: .75rem;
+  padding: .42rem 0; border-bottom: 1px solid var(--borde);
+}
+.lista-escalado li:last-child { border-bottom: 0; }
+.escalado-nombre { font-size: .9rem; }
+.escalado-cantidades {
+  display: inline-flex; align-items: center; gap: .4rem;
+  white-space: nowrap; font-size: .9rem;
+}
+/* Sin tachado: sobre un monto, el tachado se lee como 'precio rebajado',
+   y acá el costo justamente SUBE. La flecha ya dice que es un antes/después. */
+.antes { color: var(--texto-suave); font-size: .84rem; }
+.escalado-cantidades .icono, .modo-montos .icono { color: var(--texto-suave); flex: none; }
+
+/* ---------- Cómo escala cada costo ---------- */
+
+.lista-modos { list-style: none; margin: 0; padding: 0; }
+.lista-modos li { padding: .5rem 0; border-bottom: 1px solid var(--borde); }
+.lista-modos li:last-child { border-bottom: 0; }
+.modo-fila {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: .75rem; margin-bottom: .4rem;
+}
+.modo-concepto { font-size: .9rem; font-weight: 500; }
+.modo-montos { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; font-size: .9rem; }
+
+/* ---------- Tabla comparativa ---------- */
+
+.tabla-comparar { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.tabla-comparar th {
+  text-align: right; font-size: .76rem; font-weight: 600;
+  color: var(--texto-suave); text-transform: uppercase; letter-spacing: .03em;
+  padding: 0 0 .4rem; border-bottom: 1px solid var(--marca-borde);
+}
+.tabla-comparar th:first-child { text-align: left; }
+.tabla-comparar td { padding: .42rem 0; text-align: right; }
+.tabla-comparar td:first-child { text-align: left; color: var(--texto-suave); }
+.tabla-comparar tr + tr td { border-top: 1px solid var(--marca-borde); }
+
+/* ---------- Compartir ---------- */
+
+.segmentado {
+  display: flex; gap: .25rem; padding: .25rem;
+  background: var(--superficie-2); border-radius: 10px; margin-bottom: .8rem;
+}
+.segmentado button {
+  flex: 1; border: 0; background: transparent; color: var(--texto-suave);
+  padding: .5rem; border-radius: 8px; font-size: .88rem; font-weight: 500; cursor: pointer;
+}
+.segmentado button.activo { background: var(--superficie); color: var(--texto); box-shadow: var(--sombra); }
+.segmentado button:focus-visible { outline: 2px solid var(--marca); outline-offset: 1px; }
+
+.vista-previa {
+  background: var(--superficie-2); border: 1px solid var(--borde);
+  border-radius: 10px; padding: .75rem; margin-top: .5rem;
+}
+.vista-previa pre {
+  margin: 0; font-family: inherit; font-size: .86rem; line-height: 1.55;
+  white-space: pre-wrap; word-break: break-word; color: var(--texto);
+}
+
+/* ---------- Inicio rápido ---------- */
+
+.vacio-inicio {
+  background: var(--marca-tenue); border: 1px solid var(--marca-borde);
+  border-radius: var(--radio); color: var(--texto);
+}
+.vacio-inicio .icono { color: var(--marca-acento); margin-bottom: .3rem; }
+.vacio-inicio p { margin: .3rem 0 .6rem; }
+.vacio-inicio .ayuda { max-width: 34ch; margin: 0 auto .9rem; }
+
+.grupo-inicio { margin-top: 1rem; }
+.grupo-inicio h3 { margin: 0; font-size: .9rem; color: var(--texto-suave); }
+
+.lista-inicio { list-style: none; margin: .4rem 0 0; padding: 0; }
+.lista-inicio li {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .4rem .5rem; border-radius: 9px;
+  border: 1px solid transparent;
+}
+.lista-inicio li.puesto { background: var(--marca-tenue); border-color: var(--marca-borde); }
+
+.inicio-check { display: flex; align-items: center; gap: .55rem; flex: 1; cursor: pointer; min-width: 0; }
+.inicio-check input { width: 19px; height: 19px; accent-color: var(--marca); flex: none; }
+.inicio-nombre { display: flex; flex-direction: column; font-size: .9rem; min-width: 0; }
+.inicio-nombre small { color: var(--texto-suave); font-size: .78rem; }
+
+.inicio-precio { display: inline-flex; align-items: center; gap: .2rem; flex: none; }
+.inicio-precio span { color: var(--texto-suave); font-size: .88rem; }
+.inicio-precio .input { width: 84px; padding: .4rem .5rem; text-align: right; font-size: .9rem; }
+.inicio-precio .input:disabled { opacity: .45; }
+
+/* ---------- Aviso de conexión ---------- */
+
+.aviso-conexion {
+  display: flex; align-items: center; justify-content: center; gap: .5rem;
+  background: var(--ambar-tenue); color: var(--ambar);
+  padding: .55rem .9rem; font-size: .85rem; line-height: 1.4;
+  border-bottom: 1px solid rgba(122, 86, 0, .22);
+}
+.aviso-conexion.volvio {
+  background: var(--verde-tenue); color: var(--verde);
+  border-bottom-color: rgba(0, 122, 92, .22);
+}
+.aviso-conexion .icono { flex: none; }
+
+@media (max-width: 480px) {
+  .lista-escalado li,
+  .modo-fila { flex-direction: column; align-items: flex-start; gap: .2rem; }
+  .tabla-comparar { font-size: .82rem; }
+  .inicio-precio .input { width: 74px; }
+}
+
+/* ---------- Requisitos de la contraseña ----------
+   Antes solo había una barrita que decía "Débil". Ahora la lista
+   dice qué falta, y se ve ANTES de escribir: nadie tiene que
+   fallar primero para enterarse de las reglas. */
+
+.requisitos {
+  margin-top: .55rem;
+  padding: .6rem .7rem;
+  background: var(--superficie-2);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+}
+.requisitos-titulo {
+  margin: 0 0 .4rem;
+  font-size: .78rem; font-weight: 600;
+  color: var(--texto-suave);
+  text-transform: uppercase; letter-spacing: .03em;
+}
+.requisitos ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .28rem; }
+.requisitos li {
+  /* flex-start, no center: si el ítem ocupa dos líneas, la marca
+     tiene que quedar a la altura de la PRIMERA, no flotando al medio. */
+  display: flex; align-items: flex-start; gap: .45rem;
+  font-size: .84rem; line-height: 1.35;
+  color: var(--texto-suave);
+  transition: color .15s ease;
+}
+.requisitos li em { font-style: normal; opacity: .8; font-size: .8rem; }
+
+/* Cumplido: verde y con tilde. Sin cumplir: gris con un punto hueco.
+   A propósito NO se pone rojo mientras escribe — marcar en rojo algo
+   que todavía está tipeando se siente como un reto. */
+.requisitos li.ok { color: var(--verde); font-weight: 500; }
+
+.requisitos-marca {
+  flex: none; width: 16px; height: 16px; margin-top: .08rem;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.requisitos-marca i {
+  width: 8px; height: 8px; border-radius: 50%;
+  border: 1.6px solid var(--borde-fuerte);
+}
+
+.requisitos-fuerza {
+  display: flex; align-items: center; gap: .5rem;
+  margin-top: .55rem; padding-top: .5rem;
+  border-top: 1px solid var(--borde);
+}
+.requisitos-fuerza .barra-fuerza { flex: 1; margin-top: 0; }
+.requisitos-fuerza small { color: var(--texto-suave); font-size: .78rem; white-space: nowrap; }
+
+/* Para lectores de pantalla: se anuncia, no se ve. */
+.visualmente-oculto {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ============================================================
+   NUEVO: lista de compras, ranking, comparador, pedidos
+   y el aviso de precio viejo.
+   ============================================================ */
+
+/* ---------- Aviso de precio viejo ---------- */
+/* Va en ámbar y no en rojo a propósito: no es un error, es algo
+   que conviene mirar. El rojo es para lo que está mal. */
+
+.aviso-precio {
+  background: var(--ambar-tenue);
+  border: 1px solid rgba(122, 86, 0, .25);
+  border-radius: var(--radio);
+  padding: 1rem;
+  margin: .8rem 0;
+}
+.aviso-precio h2 {
+  display: flex; align-items: center; gap: .45rem;
+  margin: 0 0 .5rem; font-size: 1rem; color: var(--ambar);
+}
+.aviso-precio p { margin: 0 0 .5rem; font-size: .9rem; line-height: 1.5; }
+.aviso-precio .perdida { color: var(--rojo); font-weight: 600; }
+.aviso-precio .btn { margin-top: .3rem; }
+
+/* ---------- Lista de compras ---------- */
+
+.lista-elegir { list-style: none; margin: .4rem 0 0; padding: 0; }
+.lista-elegir li {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .45rem .5rem; border-radius: 9px; border: 1px solid transparent;
+}
+.lista-elegir li.puesta { background: var(--marca-tenue); border-color: var(--marca-borde); }
+.elegir-receta { display: flex; align-items: center; gap: .55rem; flex: 1; min-width: 0; }
+.elegir-receta .icono { color: var(--marca-acento); flex: none; }
+.elegir-datos { display: flex; flex-direction: column; min-width: 0; }
+.elegir-datos strong { font-size: .92rem; }
+.elegir-datos small { color: var(--texto-suave); font-size: .77rem; }
+.lista-elegir .input { width: 76px; flex: none; text-align: right; padding: .4rem .5rem; }
+
+.lista-compras { list-style: none; margin: .5rem 0 0; padding: 0; }
+.lista-compras li {
+  display: flex; justify-content: space-between; align-items: center; gap: .75rem;
+  padding: .55rem 0; border-bottom: 1px solid var(--borde);
+}
+.lista-compras li:last-child { border-bottom: 0; }
+.compra-datos { display: flex; flex-direction: column; min-width: 0; }
+.compra-cuanto { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
+.compra-cuanto strong { color: var(--marca-acento); }
+.compra-cuanto small { color: var(--texto-suave); font-size: .78rem; }
+
+.total-compras {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-top: .8rem; padding-top: .7rem; border-top: 2px solid var(--marca-borde);
+  font-size: 1.05rem;
+}
+.total-compras strong { color: var(--marca-acento); font-size: 1.25rem; }
+
+/* ---------- Ranking de recetas ---------- */
+
+.lista-ranking { list-style: none; margin: .7rem 0 0; padding: 0; counter-reset: puesto; }
+.lista-ranking li {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .6rem 0; border-bottom: 1px solid var(--borde);
+}
+.lista-ranking li:last-child { border-bottom: 0; }
+.ranking-puesto {
+  flex: none; width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--superficie-2); color: var(--texto-suave);
+  font-size: .8rem; font-weight: 700;
+}
+.lista-ranking li:first-child .ranking-puesto { background: var(--marca); color: var(--marca-texto); }
+.ranking-datos {
+  flex: 1; min-width: 0; display: flex; flex-direction: column;
+  color: inherit; text-decoration: none;
+}
+.ranking-datos strong { font-size: .92rem; }
+.ranking-valor {
+  display: flex; flex-direction: column; align-items: flex-end;
+  white-space: nowrap; flex: none;
+}
+.ranking-valor strong { font-size: 1rem; font-variant-numeric: tabular-nums; }
+.ranking-valor small { color: var(--texto-suave); font-size: .72rem; }
+
+/* ---------- Comparador de presentaciones ---------- */
+
+.opcion-comparar {
+  border: 1px solid var(--borde); border-radius: 10px;
+  padding: .7rem; margin-bottom: .6rem;
+  display: flex; flex-direction: column; gap: .5rem;
+}
+.opcion-comparar.gana { border-color: var(--verde); background: var(--verde-tenue); }
+.fila-comparar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .5rem; }
+.fila-comparar .campo { margin: 0; }
+
+/* Dos columnas parejas. Usar la de tres para filas de dos dejaba los
+   campos en un tercio del ancho y cortaba el texto de los <select>. */
+.fila-dos { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.fila-dos .campo { margin: 0; min-width: 0; }
+.fila-dos .input { width: 100%; }
+
+.resultado-opcion {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: .5rem; flex-wrap: wrap; font-size: .87rem;
+  padding-top: .45rem; border-top: 1px dashed var(--borde);
+}
+.etiqueta-gana {
+  background: var(--verde); color: #fff;
+  padding: .12rem .5rem; border-radius: 999px;
+  font-size: .74rem; font-weight: 600;
+}
+
+/* ---------- Pedidos ---------- */
+
+.tarjetas-resumen {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem;
+  margin: .7rem 0;
+}
+.tarjeta-dato {
+  background: var(--superficie); border: 1px solid var(--borde);
+  border-radius: var(--radio); padding: .7rem .6rem;
+  display: flex; flex-direction: column; gap: .1rem; min-width: 0;
+}
+.tarjeta-dato > small:first-child {
+  font-size: .72rem; text-transform: uppercase; letter-spacing: .03em;
+  color: var(--texto-suave); font-weight: 600;
+}
+.tarjeta-dato strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.tarjeta-dato .ayuda { font-size: .72rem; }
+.tarjeta-dato.acento { border-color: var(--ambar); }
+.tarjeta-dato.acento strong { color: var(--ambar); }
+.tarjeta-dato.bueno { border-color: var(--verde); }
+.tarjeta-dato.bueno strong { color: var(--verde); }
+
+.lista-pedidos { list-style: none; margin: .5rem 0 0; padding: 0; }
+.pedido {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .6rem 0; border-bottom: 1px solid var(--borde);
+}
+.pedido:last-child { border-bottom: 0; }
+.pedido-datos {
+  flex: 1; min-width: 0; display: flex; flex-direction: column;
+  background: none; border: 0; padding: 0; text-align: left;
+  font: inherit; color: inherit; cursor: pointer;
+}
+.pedido-datos strong { font-size: .95rem; }
+.pedido-datos small { font-size: .8rem; color: var(--texto-suave); }
+.pedido-derecha {
+  display: flex; flex-direction: column; align-items: flex-end; gap: .3rem;
+  white-space: nowrap; flex: none;
+}
+.pedido-derecha strong { font-variant-numeric: tabular-nums; }
+.pedido.cobrado .pedido-datos strong { color: var(--texto-suave); }
+.pedido.cobrado .pedido-derecha strong { color: var(--verde); }
+
+.btn.chico, .btn.secundario.chico { padding: .28rem .6rem; font-size: .78rem; }
+
+.total-pedido {
+  display: flex; justify-content: space-between; align-items: baseline;
+  background: var(--marca-tenue); border-radius: 10px;
+  padding: .6rem .8rem; margin: .2rem 0;
+}
+.total-pedido strong { font-size: 1.2rem; color: var(--marca-acento); }
+
+/* ---------- Interruptor de funciones ---------- */
+
+.check-funcion { display: flex; align-items: flex-start; gap: .7rem; cursor: pointer; }
+.check-funcion input { width: 20px; height: 20px; accent-color: var(--marca); flex: none; margin-top: .15rem; }
+.check-funcion span { display: flex; flex-direction: column; gap: .2rem; }
+.check-funcion small { color: var(--texto-suave); font-size: .83rem; line-height: 1.45; }
+
+/* ---------- Barra inferior con seis ítems ---------- */
+/* Con seis no entran las etiquetas al tamaño de siempre. */
+
+.barra-inferior.seis .nav-item { font-size: .64rem; padding-left: .1rem; padding-right: .1rem; }
+
+@media (max-width: 400px) {
+  .tarjetas-resumen { grid-template-columns: 1fr; }
+  .fila-comparar { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- Vuelto del efectivo ---------- */
+/* Verde cuando hay que devolver, ámbar cuando el billete no alcanza:
+   son dos situaciones distintas y conviene que se distingan de un vistazo. */
+
+.vuelto {
+  display: flex; justify-content: space-between; align-items: baseline;
+  background: var(--verde-tenue); color: var(--verde);
+  border-radius: 10px; padding: .6rem .8rem; margin: .2rem 0;
+}
+.vuelto strong { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.vuelto.falta { background: var(--ambar-tenue); color: var(--ambar); }
+
+/* ---------- Varios productos en un pedido ---------- */
+
+.lista-items { list-style: none; margin: .4rem 0 .5rem; padding: 0; display: grid; gap: .6rem; }
+.item-pedido {
+  border: 1px solid var(--borde); border-radius: 10px;
+  padding: .65rem; display: flex; flex-direction: column; gap: .5rem;
+}
+.item-numero { font-size: .78rem; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .03em; }
+.item-subtotal {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: .87rem; padding-top: .4rem; border-top: 1px dashed var(--borde);
+}
+.item-subtotal strong { color: var(--marca-acento); font-variant-numeric: tabular-nums; }
+
+/* ---------- Cómo quedó la cuenta ----------
+   Tres situaciones distintas, tres colores distintos:
+   rojo lo que te deben, verde lo que devolvés, marca lo que queda a favor. */
+
+.saldo {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: .5rem; border-radius: 10px; padding: .6rem .8rem; margin: .2rem 0;
+}
+.saldo span { display: inline-flex; align-items: center; gap: .4rem; font-size: .9rem; }
+.saldo strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.saldo.debe { background: var(--rojo-tenue); color: var(--rojo); }
+.saldo.favor { background: var(--marca-tenue); color: var(--marca-acento); }
+.saldo.vuelto { background: var(--verde-tenue); color: var(--verde); }
+
+.etiqueta-saldo {
+  font-size: .72rem; font-weight: 600; white-space: nowrap;
+  padding: .1rem .45rem; border-radius: 999px;
+}
+.etiqueta-saldo.debe { background: var(--rojo-tenue); color: var(--rojo); }
+.etiqueta-saldo.favor { background: var(--marca-tenue); color: var(--marca-acento); }
+/* "Al día" en gris a propósito: no hay nada que hacer con ese
+   cliente, y si fuera verde competiría con el saldo a favor —que en
+   esta paleta es verde también— y con lo que sí pide atención. */
+.etiqueta-saldo.ok { background: var(--superficie-2); color: var(--texto-suave); }
+
+/* ---------- Ficha de clientes ----------
+   Misma anatomía que la lista de pedidos —nombre a la izquierda,
+   plata a la derecha— para que se lean igual sin volver a aprender. */
+
+.lista-clientes { list-style: none; margin: .5rem 0 .6rem; padding: 0; }
+.cliente {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .55rem 0; border-bottom: 1px solid var(--borde);
+}
+.cliente:last-child { border-bottom: 0; }
+.cliente-datos {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .1rem;
+  background: none; border: 0; padding: 0; text-align: left;
+  font: inherit; color: inherit; cursor: pointer;
+}
+.cliente-datos strong { font-size: .95rem; }
+.cliente-datos .ayuda { font-size: .78rem; }
+/* El cliente por el que estás filtrando queda marcado: si no, tocás
+   uno, la lista de abajo cambia y no queda rastro de por qué. */
+.cliente-datos[aria-pressed='true'] strong { color: var(--marca-acento); }
+.cliente-datos[aria-pressed='true'] strong::before { content: '▸ '; }
+.cliente-saldo {
+  display: flex; flex-direction: column; align-items: flex-end; gap: .25rem;
+  flex: none; white-space: nowrap;
+}
+
+/* ---------- Atajos de clientes al anotar ---------- */
+
+.chips-clientes { display: flex; flex-direction: column; gap: .3rem; margin: -.3rem 0 .2rem; }
+.chip-saldo {
+  font-style: normal; font-size: .66rem; font-weight: 700;
+  margin-left: .35rem; padding: .05rem .3rem; border-radius: 999px;
+}
+.chip-saldo.debe { background: var(--rojo-tenue); color: var(--rojo); }
+.chip-saldo.favor { background: var(--marca-tenue); color: var(--marca-acento); }
+
+/* ---------- La cuenta cuando entra saldo a favor ----------
+   Se lee como un ticket: las líneas de arriba son el detalle, en
+   chico y sin fondo, y la caja destacada queda SOLO para el número
+   final. Con las tres en caja verde —que fue el primer intento— las
+   tres pesaban igual y no se entendía cuál había que cobrar. */
+
+.cuenta-pedido { margin: .2rem 0; }
+.cuenta-pedido .linea {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: .3rem .8rem; font-size: .9rem; color: var(--texto-suave);
+}
+.cuenta-pedido .linea span:last-child { font-variant-numeric: tabular-nums; }
+.cuenta-pedido .linea.descuento { color: var(--verde); font-weight: 600; }
+.cuenta-pedido .linea.descuento + .total-pedido { margin-top: .35rem; }
+
+/* ---------- Filtros de pedidos ---------- */
+
+.filtros-pedidos {
+  display: flex; flex-direction: column; gap: .55rem;
+  margin-bottom: .8rem;
+}
+.filtros-avanzados {
+  display: flex; flex-direction: column; gap: .55rem;
+  background: var(--superficie-2); border: 1px solid var(--borde);
+  border-radius: 10px; padding: .7rem;
+}
+
+/* El atajo de atrasados se pinta solo cuando hay alguno: si no, es un
+   botón más. Que grite únicamente cuando hay algo que hacer. */
+.chip.urgente { border-color: var(--rojo); color: var(--rojo); }
+.chip:disabled { opacity: .45; cursor: default; }
+.chip:disabled:hover { background: var(--superficie); }
+
+.orden-pedidos { display: flex; align-items: center; gap: .45rem; min-width: 0; }
+.orden-pedidos > span { font-size: .82rem; color: var(--texto-suave); white-space: nowrap; }
+.orden-pedidos .input { padding: .35rem .5rem; font-size: .85rem; }
+
+/* Un pedido que tenía que estar entregado y no lo está. */
+.pedido.atrasado { border-left: 3px solid var(--rojo); padding-left: .6rem; }
+
+/* "De hoy" se marca en verde marca cuando hay algo para hoy: es lo que
+   toca hacer, no una urgencia como los atrasados. */
+.chip.destacado-hoy { border-color: var(--marca); color: var(--marca-acento); font-weight: 600; }
+
+/* ---------- "Ya lo tengo" en la lista de compras ---------- */
+
+.compra-check { display: flex; align-items: center; gap: .6rem; flex: 1; min-width: 0; cursor: pointer; }
+.compra-check input { width: 19px; height: 19px; accent-color: var(--marca); flex: none; }
+
+/* Tachado y apagado, pero visible: que desaparezca haría dudar de si
+   se marcó bien o si la app se lo comió. */
+.lista-compras li.ya-tengo .compra-datos strong { text-decoration: line-through; }
+.lista-compras li.ya-tengo { opacity: .5; }
+.lista-compras li.ya-tengo .compra-cuanto strong { color: var(--texto-suave); }
+
+/* ---------- Calculadora culinaria ---------- */
+
+.calculadora { display: flex; flex-direction: column; gap: .55rem; margin-bottom: .8rem; }
+
+.resultado-calculo {
+  background: var(--marca-tenue); border: 1px solid var(--marca-borde);
+  border-radius: var(--radio); padding: .8rem;
+  display: flex; flex-direction: column; gap: .2rem; text-align: center;
+}
+.resultado-calculo strong {
+  font-size: 1.6rem; color: var(--marca-acento);
+  font-variant-numeric: tabular-nums; line-height: 1.15;
+}
+.resultado-calculo small { color: var(--texto-suave); font-size: .82rem; }
+
+.calibrar {
+  background: var(--superficie-2); border: 1px solid var(--borde);
+  border-radius: 10px; padding: .7rem;
+  display: flex; flex-direction: column; gap: .5rem;
+}
+
+/* ---------- "¿Qué es Mulita?" en el login ---------- */
+
+.que-es-enlace {
+  color: var(--marca-acento);
+  font-size: .88rem;
+  margin-top: -.2rem;
+  margin-bottom: .4rem;
+}
+
+.que-es-intro { font-size: 1rem; line-height: 1.5; margin: 0 0 .2rem; }
+
+/* El ejemplo con números va destacado: es el argumento, no un adorno. */
+.que-es-ejemplo {
+  background: var(--marca-tenue);
+  border: 1px solid var(--marca-borde);
+  border-radius: var(--radio);
+  padding: .85rem;
+}
+.que-es-ejemplo p { margin: 0 0 .5rem; font-size: .9rem; line-height: 1.55; }
+.que-es-ejemplo p:last-child { margin-bottom: 0; }
+.que-es-remate {
+  padding-top: .5rem;
+  border-top: 1px solid var(--marca-borde);
+  color: var(--marca-acento);
+}
+
+.modal-cuerpo h3 {
+  margin: .8rem 0 .1rem;
+  font-size: .95rem;
+}
+
+.que-es-lista { margin: .2rem 0; padding-left: 1.05rem; }
+.que-es-lista li { font-size: .88rem; line-height: 1.5; margin-bottom: .5rem; }
+
+/* ============================================================
+   EL CIERRE DEL DÍA
+   ============================================================ */
+
+/* Los cuatro colores del reparto.
+   Están validados para daltonismo: en cada par vecino la distancia
+   perceptual supera ΔE 8 en protanopía y deuteranopía, con ≥3:1 de
+   contraste contra la tarjeta, en claro Y en oscuro (los dos juegos
+   son distintos a propósito: en oscuro hacen falta tonos medios, no
+   los mismos aclarados). Igual el color NUNCA va solo: cada franja
+   tiene su nombre y su monto escritos debajo.
+   El verde es la ganancia, siempre, como en toda la app. */
+:root {
+  --caja-reponer: #ad4000;
+  --caja-gastos: #4f6bbf;
+  --caja-trabajo: #b58900;
+  --caja-ganancia: #007a5c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    --caja-reponer: #c2703c;
+    --caja-gastos: #6b82d8;
+    --caja-trabajo: #b08b30;
+    --caja-ganancia: #2f9e7f;
+  }
+}
+:root[data-tema="oscuro"] {
+  --caja-reponer: #c2703c;
+  --caja-gastos: #6b82d8;
+  --caja-trabajo: #b08b30;
+  --caja-ganancia: #2f9e7f;
+}
+
+.periodos { margin: .2rem 0 .7rem; }
+
+.caja-cabecera { display: flex; flex-direction: column; gap: .1rem; }
+.caja-vendido {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: .8rem;
+}
+.caja-vendido span { color: var(--texto-suave); }
+.caja-vendido strong { font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+
+/* La barra. Alta y con puntas redondeadas; el hueco de 2px entre
+   franjas es lo que las separa sin depender del contraste entre
+   colores vecinos. */
+.barra-reparto {
+  display: flex; gap: 2px; height: 22px; margin: .2rem 0 .7rem;
+  border-radius: 6px; overflow: hidden; background: var(--superficie-2);
+}
+.franja { display: block; min-width: 3px; }
+.franja-reponer { background: var(--caja-reponer); }
+.franja-gastos { background: var(--caja-gastos); }
+.franja-trabajo { background: var(--caja-trabajo); }
+.franja-ganancia { background: var(--caja-ganancia); }
+
+.lista-reparto { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.lista-reparto li {
+  display: grid; grid-template-columns: 12px 1fr auto; gap: .5rem;
+  align-items: start;
+}
+.lista-reparto li.destacada { padding-top: .5rem; border-top: 1px solid var(--borde); }
+.lista-reparto li.destacada .reparto-titulo,
+.lista-reparto li.destacada .reparto-monto { font-weight: 700; }
+/* El punto se alinea con la PRIMERA línea del nombre, no con el centro
+   del bloque: con la ayuda debajo, centrarlo lo dejaba flotando a la
+   altura de la explicación y no del nombre al que pertenece. */
+.punto { width: 12px; height: 12px; border-radius: 3px; margin-top: .28rem; }
+.punto-reponer { background: var(--caja-reponer); }
+.punto-gastos { background: var(--caja-gastos); }
+.punto-trabajo { background: var(--caja-trabajo); }
+.punto-ganancia { background: var(--caja-ganancia); }
+.reparto-nombre { display: flex; flex-direction: column; min-width: 0; }
+.reparto-nombre small { font-size: .74rem; line-height: 1.35; }
+.reparto-monto {
+  font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right;
+}
+.reparto-monto small { font-size: .74rem; display: block; }
+
+.caja-final { margin-top: .9rem; padding-top: .7rem; border-top: 1px solid var(--borde); }
+.caja-final > div {
+  display: flex; justify-content: space-between; align-items: baseline;
+}
+.caja-final small { color: var(--texto-suave); }
+/* Solo el número del cierre va grande. Sin el `> div`, el <strong> que
+   está dentro del párrafo explicativo también crecía y competía con él. */
+.caja-final > div strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.caja-final .ayuda { margin-top: .3rem; }
+
+/* Pestañas de la pantalla de pedidos */
+.pestanas-pedidos { display: flex; gap: .4rem; margin-bottom: .8rem; }
+.pestanas-pedidos button {
+  flex: 1; padding: .55rem .5rem; border-radius: 10px;
+  border: 1px solid var(--borde); background: var(--superficie);
+  color: var(--texto-suave); font: inherit; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+}
+.pestanas-pedidos button.activo {
+  background: var(--marca-tenue); border-color: var(--marca-borde); color: var(--marca-acento);
+}
+
+.etiqueta-tipo {
+  font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  margin-left: .4rem; padding: .1rem .35rem; border-radius: 999px;
+  background: var(--superficie-2); color: var(--texto-suave);
+}
+
+/* ---------- ¿A cuánto lo vendo? ---------- */
+
+.precio-costo {
+  display: flex; justify-content: space-between; align-items: baseline; gap: .5rem;
+  background: var(--superficie-2); border-radius: 10px; padding: .6rem .8rem;
+  flex-wrap: wrap;
+}
+.fila-porcentaje { display: flex; align-items: center; gap: .4rem; }
+.fila-porcentaje .input { flex: 1; }
+.signo-pct { font-size: 1.2rem; font-weight: 700; color: var(--texto-suave); }
+.atajos-pct { margin: -.4rem 0 .2rem; }
+
+.opciones-base { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; margin: .3rem 0; }
+.opcion-base {
+  display: flex; flex-direction: column; gap: .15rem; text-align: left;
+  padding: .55rem .6rem; border-radius: 10px; border: 1px solid var(--borde);
+  background: var(--superficie); font: inherit; color: inherit; cursor: pointer;
+}
+.opcion-base strong { font-size: .87rem; }
+.opcion-base small { font-size: .74rem; color: var(--texto-suave); line-height: 1.35; }
+.opcion-base.activo {
+  border-color: var(--marca); background: var(--marca-tenue); color: var(--marca-acento);
+}
+
+.precio-sugerido {
+  display: flex; flex-direction: column; align-items: center; gap: .1rem;
+  background: var(--marca-tenue); border-radius: 12px; padding: .9rem .8rem; margin: .5rem 0;
+  text-align: center;
+}
+.precio-sugerido > small:first-child {
+  text-transform: uppercase; letter-spacing: .04em; font-size: .72rem; font-weight: 600;
+  color: var(--marca-acento);
+}
+.precio-sugerido strong {
+  font-size: 2.1rem; line-height: 1.1; color: var(--marca-acento);
+  font-variant-numeric: tabular-nums;
+}
+.precio-sugerido .ayuda { font-size: .76rem; }
+.centro { text-align: center; }
+
+@media (max-width: 400px) {
+  .opciones-base { grid-template-columns: 1fr; }
 }

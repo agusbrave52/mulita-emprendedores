@@ -1,9 +1,8 @@
 // ============================================================
-//  Estado de sesión compartido por toda la app.
-//  onAuthStateChanged avisa cada vez que el usuario entra o sale.
+//  Estado de sesión y perfil, compartido por toda la app.
 // ============================================================
 
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import {
   onAuthStateChanged,
   createUserWithEmailAndPassword,
@@ -15,36 +14,61 @@ import {
   sendEmailVerification,
   sendPasswordResetEmail,
 } from 'firebase/auth'
-import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore'
-import { auth, db } from '../lib/firebase.js'
+import { auth } from '../lib/firebase.js'
+import { crearPerfil, limpiarPerfilViejo, obtenerPerfil } from '../data/perfil.js'
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null)
+  const [perfil, setPerfil] = useState(null)
   const [cargando, setCargando] = useState(true)
+  const [version, setVersion] = useState(0)
+
+  // createUserWithEmailAndPassword dispara onAuthStateChanged al toque,
+  // antes de que hayamos podido crear el perfil con el nombre que la
+  // persona escribió. Sin esta bandera, el oyente creaba un perfil vacío
+  // primero y el nombre se perdía.
+  const registrando = useRef(false)
 
   useEffect(() => {
     return onAuthStateChanged(auth, async (u) => {
       setUsuario(u)
       setCargando(false)
-      if (u) await asegurarPerfil(u)
+      if (!u) return setPerfil(null)
+      if (registrando.current) return // del perfil se encarga registrar()
+      setPerfil(await asegurarPerfil(u))
     })
+  }, [])
+
+  const refrescarPerfil = useCallback(async () => {
+    if (!auth.currentUser) return null
+    const p = await obtenerPerfil(auth.currentUser.uid)
+    setPerfil(p)
+    return p
   }, [])
 
   const valor = useMemo(
     () => ({
       usuario,
+      perfil,
       cargando,
       uid: usuario?.uid ?? null,
+      refrescarPerfil,
+      setPerfil,
 
-      async registrar(email, password, nombre) {
-        const cred = await createUserWithEmailAndPassword(auth, email, password)
-        if (nombre) await updateProfile(cred.user, { displayName: nombre })
-        await asegurarPerfil(cred.user, nombre)
-        // Mandamos el mail de verificación pero no bloqueamos el uso.
-        sendEmailVerification(cred.user).catch(() => {})
-        return cred.user
+      async registrar({ email, password, nombre }) {
+        registrando.current = true
+        try {
+          const cred = await createUserWithEmailAndPassword(auth, email, password)
+          if (nombre) await updateProfile(cred.user, { displayName: nombre })
+          await crearPerfil(cred.user.uid, { nombre })
+          setPerfil(await obtenerPerfil(cred.user.uid))
+          sendEmailVerification(cred.user).catch(() => {})
+          return cred.user
+        } finally {
+          registrando.current = false
+        }
       },
 
       async entrar(email, password) {
@@ -54,7 +78,7 @@ export function AuthProvider({ children }) {
 
       async entrarConGoogle() {
         const cred = await signInWithPopup(auth, new GoogleAuthProvider())
-        await asegurarPerfil(cred.user)
+        setPerfil(await asegurarPerfil(cred.user))
         return cred.user
       },
 
@@ -64,27 +88,90 @@ export function AuthProvider({ children }) {
 
       async salir() {
         await signOut(auth)
+        setPerfil(null)
+      },
+
+      // ---------- Verificación de correo ----------
+      correoVerificado: usuario ? usuario.emailVerified === true : false,
+
+      async reenviarVerificacion() {
+        if (!auth.currentUser) throw new Error('No hay una sesión activa.')
+        await sendEmailVerification(auth.currentUser)
+      },
+
+      async revisarVerificacion() {
+        if (!auth.currentUser) return false
+        await auth.currentUser.reload()
+        const verificado = auth.currentUser.emailVerified === true
+
+        // ⚠️ ACÁ HABÍA UN BUG FEO, y vale la pena entenderlo.
+        //
+        // reload() actualiza el objeto `currentUser` —o sea, la app se
+        // entera de que verificaste y te deja pasar—, pero NO vuelve a
+        // pedir el token de identidad.
+        //
+        // Y las reglas de Firestore no miran el objeto: miran el TOKEN
+        // (`request.auth.token.email_verified`). Ese token se emitió
+        // ANTES de verificar, así que sigue diciendo `false`.
+        //
+        // Resultado: entrabas a la app, todo parecía normal, podías
+        // navegar... y NADA se guardaba, con un "Missing or insufficient
+        // permissions" incomprensible. Se arreglaba solo cuando el token
+        // se renovaba (hasta una hora después) o al volver a entrar.
+        //
+        // getIdToken(true) fuerza un token nuevo con el dato al día.
+        if (verificado) {
+          try {
+            await auth.currentUser.getIdToken(true)
+          } catch (e) {
+            console.warn('[Mulita] No pude renovar el token tras verificar:', e.message)
+          }
+        }
+
+        // reload() no cambia la referencia del objeto, así que React no
+        // se entera solo. Este contador fuerza el redibujo.
+        setVersion((v) => v + 1)
+        return verificado
       },
     }),
-    [usuario, cargando]
+    [usuario, perfil, cargando, version, refrescarPerfil]
   )
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>
 }
 
-// Crea users/{uid} la primera vez. Es lo que permite mostrar
-// "receta de: Fulano" en la sección de otros usuarios.
-async function asegurarPerfil(user, nombreForzado) {
+/**
+ * Devuelve el perfil, creándolo si no existe.
+ * Hace falta para las cuentas de Google, que no pasan por el registro,
+ * y para las cuentas viejas creadas antes de que el perfil se simplificara.
+ */
+// Una sola creación de perfil a la vez: el oyente de sesión y el login
+// con Google pueden pedirla al mismo tiempo y crearían dos.
+let enCurso = null
+
+async function asegurarPerfil(user) {
+  if (enCurso) return enCurso
+  enCurso = crearOLeerPerfil(user)
   try {
-    const ref = doc(db, 'users', user.uid)
-    const snap = await getDoc(ref)
-    if (snap.exists()) return
-    await setDoc(ref, {
-      nombre: nombreForzado || user.displayName || (user.email ?? 'Cocinero').split('@')[0],
-      creadoEn: serverTimestamp(),
-    })
+    return await enCurso
+  } finally {
+    enCurso = null
+  }
+}
+
+async function crearOLeerPerfil(user) {
+  try {
+    const existente = await obtenerPerfil(user.uid)
+    // Las cuentas creadas antes tienen campos que ya no existen
+    // (usuario, lugar, bio). Hay que sacarlos o las reglas nuevas
+    // rechazan cualquier cambio posterior al perfil.
+    if (existente) return await limpiarPerfilViejo(user.uid, existente)
+
+    await crearPerfil(user.uid, { nombre: user.displayName || '' })
+    return await obtenerPerfil(user.uid)
   } catch (e) {
-    console.warn('[Mulita] No se pudo crear el perfil:', e.message)
+    console.warn('[Mulita] No se pudo preparar el perfil:', e.message)
+    return null
   }
 }
 
@@ -103,10 +190,11 @@ export function mensajeError(error) {
     'auth/wrong-password': 'La contraseña no es correcta.',
     'auth/invalid-credential': 'Correo o contraseña incorrectos.',
     'auth/email-already-in-use': 'Ya existe una cuenta con ese correo.',
-    'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres.',
+    'auth/weak-password': 'La contraseña es demasiado débil.',
     'auth/too-many-requests': 'Demasiados intentos. Esperá un momento.',
     'auth/popup-closed-by-user': 'Cerraste la ventana de Google antes de terminar.',
     'auth/network-request-failed': 'Sin conexión. Revisá tu internet.',
+    'auth/requires-recent-login': 'Por seguridad, volvé a entrar antes de hacer esto.',
     'permission-denied': 'No tenés permiso para hacer eso.',
   }
   return mapa[code] ?? error?.message ?? 'Ocurrió un error inesperado.'
